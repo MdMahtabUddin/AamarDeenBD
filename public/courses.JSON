@@ -1,0 +1,70 @@
+[
+    {
+        "id": "101",
+        "title": "Java",
+        "instructor": "BM mainul",
+        "price": 14400,
+        "image": "https://i.imgur.com/7NGhPlc.png"
+    },
+    {
+        "id": "124",
+        "name": "Java Script",
+        "instructor": "Jhankar mahbub",
+        "price": 3400,
+        
+        "image": "https://i.imgur.com/6pqabpd.png"
+    },
+    {
+        "id": "102",
+        "title": "C++ Programing",
+        "instructor": "Anisul Islam",
+        "price": 19500,
+        "image": "https://i.imgur.com/3PCz3qG.jpg"
+    },
+    {
+        "id": "122",
+        "title": "Python",
+        "instructor": "Cooler Master",
+        "price": 7500,
+        
+        "image": "https://i.imgur.com/TpY1PHV.png"
+    },
+    {
+        "id": "103",
+        "title": "Go Lang",
+        "instructor": "Sakib Muhiyan",
+        "price": 35500,
+        
+        "image": "https://i.imgur.com/Soycq2Z.jpg"
+    },
+    {
+        "id": "123",
+        "title": "Rust Language ",
+        "instructor": "Joarder Hosssain",
+        "price": 198000,
+        "image": "https://i.imgur.com/5drcO0n.jpg"
+    },
+    {
+        "id": "104",
+        "title": "PHP",
+        "instructor": "Saeed siddek",
+        "price": 28000,
+        "image": "https://i.imgur.com/y6yOCGY.jpg"
+    },
+    {
+        "id": "105",
+        "title": "Kotlin",
+        "instructor": "Nowshin ",
+        "price": 11450,
+    
+        "image": "https://i.imgur.com/KbEWhDw.png"
+    },
+    
+    {
+        "id": "120",
+        "title": "C Programing",
+        "instructor": "Joader Hossain",
+        "price": 35500,
+        "image": "https://i.imgur.com/3PCz3qG.jpg"
+    }
+]
