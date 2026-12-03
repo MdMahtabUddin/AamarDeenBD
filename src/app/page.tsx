@@ -1,69 +1,317 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import React, { useRef, useState } from "react";
+import Link from "next/link";
+import {
+  BookOpen,
+  Volume2,
+  Pause,
+  Share2,
+  ArrowRight,
+  MapPin,
+  Calendar,
+  Sparkles,
+} from "lucide-react";
+import { useApp } from "@/components/providers/AppProvider";
+import { PrayerCard } from "@/components/prayer/PrayerCard";
+import { ProgressCard } from "@/components/amal/ProgressCard";
+import { DhikrCounter } from "@/components/dhikr/DhikrCounter";
+import { SearchBox } from "@/components/common/SearchBox";
+import { getDailyAyah } from "@/lib/services/quran";
+import { getDailyDua } from "@/lib/services/dua";
+import { KNOWLEDGE_ARTICLES } from "@/lib/services/knowledge";
+import { getGregorianDateString, getHijriDateString } from "@/lib/services/prayer";
+
+export default function HomePage() {
+  const { lang, t } = useApp();
+  const [playingDaily, setPlayingDaily] = useState(false);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  const now = new Date();
+  const hijriDate = getHijriDateString(now, lang);
+  const gregorianDate = getGregorianDateString(now, lang);
+  const dailyAyah = getDailyAyah(now);
+  const dailyDua = getDailyDua(now);
+
+  const quickActions = [
+    { href: "/prayer-times", icon: "🕌", label: t.nav.prayer },
+    { href: "/quran", icon: "📖", label: t.nav.quran },
+    { href: "/dua", icon: "🤲", label: t.nav.dua },
+    { href: "/dhikr", icon: "📿", label: t.nav.dhikr },
+    { href: "/qibla", icon: "🕋", label: t.nav.qibla },
+    { href: "/zakat-calculator", icon: "💰", label: t.nav.zakat },
+  ];
+
+  const toggleDailyAudio = () => {
+    if (playingDaily) {
+      audioRef.current?.pause();
+      setPlayingDaily(false);
+      return;
+    }
+    const audio = new Audio(dailyAyah.audioUrl);
+    audioRef.current = audio;
+    audio.onended = () => setPlayingDaily(false);
+    audio.play().catch(() => setPlayingDaily(false));
+    setPlayingDaily(true);
+  };
+
+  const shareDailyAyah = async () => {
+    const text = `${dailyAyah.arabic}\n\n${lang === "bn" ? dailyAyah.bangla : dailyAyah.english}\n— ${lang === "bn" ? dailyAyah.surahNameBn : dailyAyah.surahNameEn} (${dailyAyah.surahNumber}:${dailyAyah.ayahNumber})`;
+    if (navigator.share) {
+      await navigator.share({ title: "AmarDeen Daily Ayah", text }).catch(() => {});
+    } else {
+      await navigator.clipboard.writeText(text);
+    }
+  };
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
+    <div className="space-y-8 animate-fade-up">
+      {/* Hero Section */}
+      <section className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
+        <div className="space-y-2">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100/80 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 text-xs font-semibold">
+            <span>🌙 {hijriDate}</span>
+            <span className="opacity-40">•</span>
+            <span>{gregorianDate}</span>
+          </div>
+          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-emerald-950 dark:text-emerald-50">
+            {t.greeting} 👋
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+          <p className="text-base sm:text-lg text-slate-600 dark:text-emerald-100/75">
+            {t.tagline}
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+
+        <div className="w-full lg:max-w-md">
+          <SearchBox />
         </div>
-      </main>
+      </section>
+
+      {/* Next Prayer Card */}
+      <section>
+        <PrayerCard compact />
+      </section>
+
+      {/* Quick Actions */}
+      <section className="space-y-3">
+        <div className="flex items-center justify-between">
+          <h2 className="font-bold text-lg text-emerald-950 dark:text-emerald-50">
+            {t.home.quickActions}
+          </h2>
+          <div className="flex items-center gap-2">
+            <Link
+              href="/ramadan"
+              className="text-xs font-semibold px-3 py-1.5 rounded-full bg-amber-500/15 text-amber-800 dark:text-amber-300 hover:bg-amber-500/25 transition-colors"
+            >
+              🌙 {t.nav.ramadan}
+            </Link>
+            <Link
+              href="/ask-ai"
+              className="text-xs font-semibold px-3 py-1.5 rounded-full bg-emerald-700/10 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-700/20 transition-colors inline-flex items-center gap-1"
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              {t.nav.askAi}
+            </Link>
+          </div>
+        </div>
+        <div className="grid grid-cols-3 sm:grid-cols-6 gap-3">
+          {quickActions.map((qa) => (
+            <Link
+              key={qa.href}
+              href={qa.href}
+              className="group rounded-2xl bg-white dark:bg-[#0d1c16] border border-emerald-900/10 dark:border-emerald-400/15 p-4 flex flex-col items-center justify-center gap-2 text-center shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all"
+            >
+              <span className="text-2xl sm:text-3xl group-hover:scale-110 transition-transform">
+                {qa.icon}
+              </span>
+              <span className="text-xs sm:text-sm font-semibold text-emerald-950 dark:text-emerald-100">
+                {qa.label}
+              </span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* Daily Quran & Daily Dua */}
+      <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Today's Quran Ayah */}
+        <div className="rounded-3xl bg-white dark:bg-[#0d1c16] border border-emerald-900/10 dark:border-emerald-400/15 p-6 shadow-xs flex flex-col justify-between space-y-5">
+          <div className="space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+                📖 {t.home.todaysQuran}
+              </span>
+              <span className="text-xs px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 font-medium">
+                {lang === "bn" ? dailyAyah.surahNameBn : dailyAyah.surahNameEn} •{" "}
+                {dailyAyah.surahNumber}:{dailyAyah.ayahNumber}
+              </span>
+            </div>
+
+            <p className="font-arabic text-2xl sm:text-3xl leading-loose text-right text-emerald-950 dark:text-emerald-50">
+              {dailyAyah.arabic}
+            </p>
+
+            <div className="space-y-1.5 text-sm">
+              <p className="font-medium text-slate-800 dark:text-emerald-50/90 leading-relaxed">
+                {dailyAyah.bangla}
+              </p>
+              <p className="text-slate-500 dark:text-emerald-100/65 leading-relaxed">
+                {dailyAyah.english}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-emerald-900/10 dark:border-emerald-400/10">
+            <Link
+              href={`/quran/surah/${dailyAyah.surahSlug}`}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold transition-colors"
+            >
+              <BookOpen className="w-3.5 h-3.5" />
+              <span>{t.home.readFullSurah}</span>
+            </Link>
+            <button
+              type="button"
+              onClick={toggleDailyAudio}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-emerald-900/15 dark:border-emerald-400/20 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 text-xs font-medium"
+            >
+              {playingDaily ? <Pause className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
+              <span>{t.home.listen}</span>
+            </button>
+            <button
+              type="button"
+              onClick={shareDailyAyah}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-emerald-900/15 dark:border-emerald-400/20 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 text-xs font-medium"
+            >
+              <Share2 className="w-3.5 h-3.5" />
+              <span>{t.home.share}</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Today's Dua */}
+        <div className="rounded-3xl bg-white dark:bg-[#0d1c16] border border-emerald-900/10 dark:border-emerald-400/15 p-6 shadow-xs flex flex-col justify-between space-y-5">
+          <div className="space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
+                🤲 {t.home.todaysDua}
+              </span>
+              <span className="text-xs px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-800 dark:text-amber-300 font-medium">
+                {lang === "bn" ? dailyDua.categoryBn : dailyDua.category}
+              </span>
+            </div>
+
+            <h3 className="font-bold text-base sm:text-lg text-emerald-950 dark:text-emerald-50">
+              {lang === "bn" ? dailyDua.titleBn : dailyDua.titleEn}
+            </h3>
+
+            <p className="font-arabic text-2xl leading-loose text-right text-emerald-950 dark:text-emerald-50 bg-emerald-50/40 dark:bg-emerald-950/30 p-3.5 rounded-2xl">
+              {dailyDua.arabic}
+            </p>
+
+            <p className="text-sm text-slate-700 dark:text-emerald-100/85 leading-relaxed">
+              {lang === "bn" ? dailyDua.meaningBn : dailyDua.meaningEn}
+            </p>
+          </div>
+
+          <div className="flex items-center justify-between pt-2 border-t border-emerald-900/10 dark:border-emerald-400/10 text-xs">
+            <span className="text-slate-500 dark:text-emerald-100/60">{dailyDua.reference}</span>
+            <Link
+              href="/dua"
+              className="inline-flex items-center gap-1 font-semibold text-emerald-700 dark:text-emerald-400 hover:underline"
+            >
+              <span>{t.common.seeAll}</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Daily Amal & Dhikr Counter */}
+      <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <ProgressCard compact />
+        <DhikrCounter compact />
+      </section>
+
+      {/* Islamic Articles */}
+      <section className="space-y-4">
+        <div className="flex items-center justify-between">
+          <h2 className="font-bold text-lg text-emerald-950 dark:text-emerald-50">
+            📚 {t.home.articles}
+          </h2>
+          <Link
+            href="/islamic-questions"
+            className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline inline-flex items-center gap-1"
+          >
+            <span>{t.common.seeAll}</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {KNOWLEDGE_ARTICLES.slice(0, 3).map((art) => (
+            <Link
+              key={art.id}
+              href={`/islamic-questions/${art.slug}`}
+              className="rounded-2xl bg-white dark:bg-[#0d1c16] border border-emerald-900/10 dark:border-emerald-400/15 p-5 shadow-xs hover:shadow-md transition-all space-y-2"
+            >
+              <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+                {art.category}
+              </span>
+              <h3 className="font-bold text-base text-emerald-950 dark:text-emerald-50">
+                {lang === "bn" ? art.questionBn : art.questionEn}
+              </h3>
+              <p className="text-xs text-slate-600 dark:text-emerald-100/70 line-clamp-2">
+                {lang === "bn" ? art.shortAnswerBn : art.shortAnswerEn}
+              </p>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* Nearby Mosques & Islamic Calendar Cards */}
+      <section className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <Link
+          href="/mosques"
+          className="rounded-3xl bg-white dark:bg-[#0d1c16] border border-emerald-900/10 dark:border-emerald-400/15 p-6 shadow-xs hover:shadow-md transition-all flex items-center justify-between gap-4"
+        >
+          <div className="space-y-1.5">
+            <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+              <MapPin className="w-4 h-4" />
+              <span>{t.home.nearbyMosques}</span>
+            </div>
+            <h3 className="font-bold text-lg">
+              {lang === "bn" ? "আপনার আশেপাশের মসজিদ খুঁজুন" : "Find Nearby Mosques"}
+            </h3>
+            <p className="text-xs text-slate-500 dark:text-emerald-100/65">
+              {lang === "bn"
+                ? "লোকেশন অনুমতি দিয়ে নিকটতম মসজিদ ও দিকনির্দেশনা দেখুন"
+                : "Use your location to discover nearby mosques & get directions"}
+            </p>
+          </div>
+          <ArrowRight className="w-5 h-5 text-emerald-700 dark:text-emerald-400 shrink-0" />
+        </Link>
+
+        <Link
+          href="/islamic-calendar"
+          className="rounded-3xl bg-white dark:bg-[#0d1c16] border border-emerald-900/10 dark:border-emerald-400/15 p-6 shadow-xs hover:shadow-md transition-all flex items-center justify-between gap-4"
+        >
+          <div className="space-y-1.5">
+            <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700 dark:text-amber-400">
+              <Calendar className="w-4 h-4" />
+              <span>{t.home.islamicCalendar}</span>
+            </div>
+            <h3 className="font-bold text-lg">
+              {lang === "bn" ? "হিজরি ও গ্রেগরিয়ান ক্যালেন্ডার" : "Hijri & Gregorian Calendar"}
+            </h3>
+            <p className="text-xs text-slate-500 dark:text-emerald-100/65">
+              {lang === "bn"
+                ? "রমজান, ঈদ, আশুরা, আরাফাহ ও গুরুত্বপূর্ণ ইসলামিক তারিখ"
+                : "Ramadan, Eid, Ashura, Arafah & monthly Hijri navigation"}
+            </p>
+          </div>
+          <ArrowRight className="w-5 h-5 text-amber-600 shrink-0" />
+        </Link>
+      </section>
     </div>
   );
 }
