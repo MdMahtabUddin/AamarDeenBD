@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import crypto from "node:crypto";
 
@@ -13,14 +14,17 @@ interface SqliteDatabase {
   prepare: (sql: string) => SqliteStatement;
 }
 
-const DATA_DIR = path.join(process.cwd(), "data");
-if (!fs.existsSync(DATA_DIR)) {
-  fs.mkdirSync(DATA_DIR, { recursive: true });
-}
-
-const DB_PATH = path.join(DATA_DIR, "amardeen.db");
-
 let dbInstance: SqliteDatabase | null = null;
+
+function resolveDbPath(): string {
+  const baseDir = process.env.VERCEL
+    ? path.join(os.tmpdir(), "amardeen-data")
+    : path.join(process.cwd(), "data");
+  if (!fs.existsSync(baseDir)) {
+    fs.mkdirSync(baseDir, { recursive: true });
+  }
+  return path.join(baseDir, "amardeen.db");
+}
 
 function hashInitialPassword(password: string): string {
   const salt = crypto.randomBytes(16).toString("hex");
@@ -38,7 +42,7 @@ export function getDb() {
   if (!sqliteMod) {
     throw new Error("node:sqlite builtin module is not available in this runtime");
   }
-  const db = new sqliteMod.DatabaseSync(DB_PATH);
+  const db = new sqliteMod.DatabaseSync(resolveDbPath());
   db.exec(`
     PRAGMA journal_mode = WAL;
     CREATE TABLE IF NOT EXISTS users (
