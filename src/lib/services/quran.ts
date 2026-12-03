@@ -1,4 +1,11 @@
 import { AyahItem, SurahMeta } from "@/lib/types";
+import { arabicToBanglaPronunciation } from "@/lib/utils/arabicToBangla";
+
+export const QURAN_RECITERS = [
+  { id: "ar.alafasy", nameEn: "Mishary Rashid Alafasy", nameBn: "মিশারি রাশিদ আল-আফাসি" },
+  { id: "ar.husary", nameEn: "Mahmoud Khalil Al-Husary", nameBn: "মাহমুদ খলিল আল-হুসারি" },
+  { id: "ar.abdulbasitmurattal", nameEn: "Abdul Basit (Murattal)", nameBn: "আব্দুল বাসিত (মুরাত্তাল)" },
+];
 
 export const SURAH_LIST: SurahMeta[] = [
   { number: 1, slug: "al-fatihah", nameArabic: "الفاتحة", nameEnglish: "Al-Fatihah", nameBangla: "আল-ফাতিহা", meaningEn: "The Opener", meaningBn: "সূচনা", ayahCount: 7, revelationType: "Meccan" },
@@ -119,24 +126,24 @@ export const SURAH_LIST: SurahMeta[] = [
 
 export const VERIFIED_FALLBACK_AYAHS: Record<number, AyahItem[]> = {
   1: [
-    { numberInSurah: 1, globalNumber: 1, arabic: "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ", bangla: "পরম করুণাময় অসীম দয়ালু আল্লাহর নামে শুরু করছি।", english: "In the name of Allah, the Entirely Merciful, the Especially Merciful.", tafsirBn: "কুরআনের সূচনা আল্লাহর নামে, যিনি অসীম দয়া ও করুণার আধার।", tafsirEn: "Opening in the name of Allah, affirming His mercy before all actions.", audioUrl: "https://cdn.islamic.network/quran/audio/128/ar.alafasy/1.mp3" },
-    { numberInSurah: 2, globalNumber: 2, arabic: "ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ", bangla: "সকল প্রশংসা জগতসমূহের প্রতিপালক আল্লাহর জন্য।", english: "[All] praise is [due] to Allah, Lord of the worlds -", audioUrl: "https://cdn.islamic.network/quran/audio/128/ar.alafasy/2.mp3" },
-    { numberInSurah: 3, globalNumber: 3, arabic: "ٱلرَّحْمَٰنِ ٱلرَّحِيمِ", bangla: "যিনি পরম করুণাময় ও অসীম দয়ালু।", english: "The Entirely Merciful, the Especially Merciful,", audioUrl: "https://cdn.islamic.network/quran/audio/128/ar.alafasy/3.mp3" },
-    { numberInSurah: 4, globalNumber: 4, arabic: "مَٰلِكِ يَوْمِ ٱلدِّينِ", bangla: "যিনি বিচার দিনের মালিক।", english: "Sovereign of the Day of Recompense.", audioUrl: "https://cdn.islamic.network/quran/audio/128/ar.alafasy/4.mp3" },
-    { numberInSurah: 5, globalNumber: 5, arabic: "إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ", bangla: "আমরা কেবল তোমারই ইবাদত করি এবং কেবল তোমারই সাহায্য প্রার্থনা করি।", english: "It is You we worship and You we ask for help.", audioUrl: "https://cdn.islamic.network/quran/audio/128/ar.alafasy/5.mp3" },
-    { numberInSurah: 6, globalNumber: 6, arabic: "ٱهْدِنَا ٱلصِّرَٰطَ ٱلْمُسْتَقِيمَ", bangla: "আমাদেরকে সরল-সঠিক পথ দেখাও।", english: "Guide us to the straight path -", audioUrl: "https://cdn.islamic.network/quran/audio/128/ar.alafasy/6.mp3" },
-    { numberInSurah: 7, globalNumber: 7, arabic: "صِرَٰطَ ٱلَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ ٱلْمَغْضُوبِ عَلَيْهِمْ وَلَا ٱلضَّآلِّينَ", bangla: "তাদের পথ, যাদেরকে তুমি অনুগ্রহ দান করেছ; তাদের পথ নয়, যারা অভিশপ্ত ও পথভ্রষ্ট।", english: "The path of those upon whom You have bestowed favor, not of those who have evoked [Your] anger or of those who are astray.", audioUrl: "https://cdn.islamic.network/quran/audio/128/ar.alafasy/7.mp3" },
+    { numberInSurah: 1, globalNumber: 1, arabic: "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ", banglaPronunciation: "বিসমিল্লা-হির রাহমা-নির রাহীম", transliterationEn: "Bismillaahir Rahmaanir Raheem", bangla: "পরম করুণাময় অসীম দয়ালু আল্লাহর নামে শুরু করছি।", english: "In the name of Allah, the Entirely Merciful, the Especially Merciful.", tafsirBn: "কুরআনের সূচনা আল্লাহর নামে, যিনি অসীম দয়া ও করুণার আধার।", tafsirEn: "Opening in the name of Allah, affirming His mercy before all actions.", audioUrl: "https://cdn.islamic.network/quran/audio/128/ar.alafasy/1.mp3" },
+    { numberInSurah: 2, globalNumber: 2, arabic: "ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ", banglaPronunciation: "আলহামদু লিল্লা-হি রাব্বিল আ-লামীন", transliterationEn: "Alhamdu lillaahi Rabbil 'aalameen", bangla: "সকল প্রশংসা জগতসমূহের প্রতিপালক আল্লাহর জন্য।", english: "[All] praise is [due] to Allah, Lord of the worlds -", audioUrl: "https://cdn.islamic.network/quran/audio/128/ar.alafasy/2.mp3" },
+    { numberInSurah: 3, globalNumber: 3, arabic: "ٱلرَّحْمَٰنِ ٱلرَّحِيمِ", banglaPronunciation: "আর রাহমা-নির রাহীম", transliterationEn: "Ar-Rahmaanir-Raheem", bangla: "যিনি পরম করুণাময় ও অসীম দয়ালু।", english: "The Entirely Merciful, the Especially Merciful,", audioUrl: "https://cdn.islamic.network/quran/audio/128/ar.alafasy/3.mp3" },
+    { numberInSurah: 4, globalNumber: 4, arabic: "مَٰلِكِ يَوْمِ ٱلدِّينِ", banglaPronunciation: "মা-লিকি ইয়াওমিদ্দীন", transliterationEn: "Maaliki Yawmid-Deen", bangla: "যিনি বিচার দিনের মালিক।", english: "Sovereign of the Day of Recompense.", audioUrl: "https://cdn.islamic.network/quran/audio/128/ar.alafasy/4.mp3" },
+    { numberInSurah: 5, globalNumber: 5, arabic: "إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ", banglaPronunciation: "ইয়্যা-কা না'বুদু ওয়া ইয়্যা-কা নাসতাঈন", transliterationEn: "Iyyaaka na'budu wa lyyaaka nasta'een", bangla: "আমরা কেবল তোমারই ইবাদত করি এবং কেবল তোমারই সাহায্য প্রার্থনা করি।", english: "It is You we worship and You we ask for help.", audioUrl: "https://cdn.islamic.network/quran/audio/128/ar.alafasy/5.mp3" },
+    { numberInSurah: 6, globalNumber: 6, arabic: "ٱهْدِنَا ٱلصِّرَٰطَ ٱلْمُسْتَقِيمَ", banglaPronunciation: "ইহদিনাস সিরা-তাল মুস্তাকীম", transliterationEn: "Ihdinas-Siraatal-Mustaqeem", bangla: "আমাদেরকে সরল-সঠিক পথ দেখাও।", english: "Guide us to the straight path -", audioUrl: "https://cdn.islamic.network/quran/audio/128/ar.alafasy/6.mp3" },
+    { numberInSurah: 7, globalNumber: 7, arabic: "صِرَٰطَ ٱلَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ ٱلْمَغْضُوبِ عَلَيْهِمْ وَلَا ٱلضَّآلِّينَ", banglaPronunciation: "সিরা-তাল্লাযীনা আন'আমতা আলাইহিম গাইরিল মাগদূবি আলাইহিম ওয়ালাদ দ-ল্লীন", transliterationEn: "Siraatal-lazeena an'amta 'alaihim ghayril-maghdoobi 'alaihim wa lad-daaalleen", bangla: "তাদের পথ, যাদেরকে তুমি অনুগ্রহ দান করেছ; তাদের পথ নয়, যারা অভিশপ্ত ও পথভ্রষ্ট।", english: "The path of those upon whom You have bestowed favor, not of those who have evoked [Your] anger or of those who are astray.", audioUrl: "https://cdn.islamic.network/quran/audio/128/ar.alafasy/7.mp3" },
   ],
   103: [
-    { numberInSurah: 1, globalNumber: 6177, arabic: "وَٱلْعَصْرِ", bangla: "সময়ের শপথ,", english: "By time,", audioUrl: "https://cdn.islamic.network/quran/audio/128/ar.alafasy/6177.mp3" },
-    { numberInSurah: 2, globalNumber: 6178, arabic: "إِنَّ ٱلْإِنسَٰنَ لَفِى خُسْرٍ", bangla: "নিশ্চয়ই মানুষ ক্ষতির মধ্যে রয়েছে,", english: "Indeed, mankind is in loss,", audioUrl: "https://cdn.islamic.network/quran/audio/128/ar.alafasy/6178.mp3" },
-    { numberInSurah: 3, globalNumber: 6179, arabic: "إِلَّا ٱلَّذِينَ ءَامَنُوا۟ وَعَمِلُوا۟ ٱلصَّٰلِحَٰتِ وَتَوَاصَوْا۟ بِٱلْحَقِّ وَتَوَاصَوْا۟ بِٱلصَّبْرِ", bangla: "তারা ব্যতীত যারা ঈমান এনেছে, সৎকর্ম করেছে এবং পরস্পরকে সত্য ও ধৈর্যের উপদেশ দিয়েছে।", english: "Except for those who have believed and done righteous deeds and advised each other to truth and advised each other to patience.", audioUrl: "https://cdn.islamic.network/quran/audio/128/ar.alafasy/6179.mp3" },
+    { numberInSurah: 1, globalNumber: 6177, arabic: "وَٱلْعَصْرِ", banglaPronunciation: "ওয়াল আসর", transliterationEn: "Wal-'Asr", bangla: "সময়ের শপথ,", english: "By time,", audioUrl: "https://cdn.islamic.network/quran/audio/128/ar.alafasy/6177.mp3" },
+    { numberInSurah: 2, globalNumber: 6178, arabic: "إِنَّ ٱلْإِنسَٰنَ لَفِى خُسْرٍ", banglaPronunciation: "ইন্নাল ইনসা-না লাফী খুসর", transliterationEn: "Innal insaana lafee khusr", bangla: "নিশ্চয়ই মানুষ ক্ষতির মধ্যে রয়েছে,", english: "Indeed, mankind is in loss,", audioUrl: "https://cdn.islamic.network/quran/audio/128/ar.alafasy/6178.mp3" },
+    { numberInSurah: 3, globalNumber: 6179, arabic: "إِلَّا ٱلَّذِينَ ءَامَنُوا۟ وَعَمِلُوا۟ ٱلصَّٰلِحَٰتِ وَتَوَاصَوْا۟ بِٱلْحَقِّ وَتَوَاصَوْا۟ بِٱلصَّبْرِ", banglaPronunciation: "ইল্লাল্লাযীনা আ-মানূ ওয়া আমিলুস সা-লিহা-তি ওয়া তাওয়া-সাও বিল হাক্কি ওয়া তাওয়া-সাও বিস সাবর", transliterationEn: "Illal lazeena aamanoo wa 'amilus saalihaati wa tawaasaw bilhaqqi wa tawaasaw bissabr", bangla: "তারা ব্যতীত যারা ঈমান এনেছে, সৎকর্ম করেছে এবং পরস্পরকে সত্য ও ধৈর্যের উপদেশ দিয়েছে।", english: "Except for those who have believed and done righteous deeds and advised each other to truth and advised each other to patience.", audioUrl: "https://cdn.islamic.network/quran/audio/128/ar.alafasy/6179.mp3" },
   ],
   112: [
-    { numberInSurah: 1, globalNumber: 6222, arabic: "قُلْ هُوَ ٱللَّهُ أَحَدٌ", bangla: "বলুন, তিনি আল্লাহ, এক ও অদ্বিতীয়।", english: "Say, \"He is Allah, [who is] One,", audioUrl: "https://cdn.islamic.network/quran/audio/128/ar.alafasy/6222.mp3" },
-    { numberInSurah: 2, globalNumber: 6223, arabic: "ٱللَّهُ ٱلصَّمَدُ", bangla: "আল্লাহ অমুখাপেক্ষী (সকলে তাঁর মুখাপেক্ষী)।", english: "Allah, the Eternal Refuge.", audioUrl: "https://cdn.islamic.network/quran/audio/128/ar.alafasy/6223.mp3" },
-    { numberInSurah: 3, globalNumber: 6224, arabic: "لَمْ يَلِدْ وَلَمْ يُولَدْ", bangla: "তিনি কাউকে জন্ম দেননি এবং তাঁকেও জন্ম দেওয়া হয়নি।", english: "He neither begets nor is born,", audioUrl: "https://cdn.islamic.network/quran/audio/128/ar.alafasy/6224.mp3" },
-    { numberInSurah: 4, globalNumber: 6225, arabic: "وَلَمْ يَكُن لَّهُۥ كُفُوًا أَحَدٌۢ", bangla: "এবং তাঁর সমতুল্য কেউ নেই।", english: "Nor is there to Him any equivalent.\"", audioUrl: "https://cdn.islamic.network/quran/audio/128/ar.alafasy/6225.mp3" },
+    { numberInSurah: 1, globalNumber: 6222, arabic: "قُلْ هُوَ ٱللَّهُ أَحَدٌ", banglaPronunciation: "কুল হুওয়াল্লা-হু আহাদ", transliterationEn: "Qul huwal laahu ahad", bangla: "বলুন, তিনি আল্লাহ, এক ও অদ্বিতীয়।", english: "Say, \"He is Allah, [who is] One,", audioUrl: "https://cdn.islamic.network/quran/audio/128/ar.alafasy/6222.mp3" },
+    { numberInSurah: 2, globalNumber: 6223, arabic: "ٱللَّهُ ٱلصَّمَدُ", banglaPronunciation: "আল্লা-হুস সামাদ", transliterationEn: "Allahus-Samad", bangla: "আল্লাহ অমুখাপেক্ষী (সকলে তাঁর মুখাপেক্ষী)।", english: "Allah, the Eternal Refuge.", audioUrl: "https://cdn.islamic.network/quran/audio/128/ar.alafasy/6223.mp3" },
+    { numberInSurah: 3, globalNumber: 6224, arabic: "لَمْ يَلِدْ وَلَمْ يُولَدْ", banglaPronunciation: "লাম ইয়ালিদ ওয়া লাম ইয়ূলাদ", transliterationEn: "Lam yalid wa lam yoolad", bangla: "তিনি কাউকে জন্ম দেননি এবং তাঁকেও জন্ম দেওয়া হয়নি।", english: "He neither begets nor is born,", audioUrl: "https://cdn.islamic.network/quran/audio/128/ar.alafasy/6224.mp3" },
+    { numberInSurah: 4, globalNumber: 6225, arabic: "وَلَمْ يَكُن لَّهُۥ كُفُوًا أَحَدٌۢ", banglaPronunciation: "ওয়া লাম ইয়াকুল্লাহূ কুফুওয়ান আহাদ", transliterationEn: "Wa lam yakul-lahoo kufuwan ahad", bangla: "এবং তাঁর সমতুল্য কেউ নেই।", english: "Nor is there to Him any equivalent.\"", audioUrl: "https://cdn.islamic.network/quran/audio/128/ar.alafasy/6225.mp3" },
   ],
 };
 
@@ -204,7 +211,7 @@ export function getSurahBySlugOrNumber(param: string): SurahMeta | undefined {
 export async function fetchSurahAyahs(surahNumber: number): Promise<AyahItem[]> {
   try {
     const res = await fetch(
-      `https://api.alquran.cloud/v1/surah/${surahNumber}/editions/quran-uthmani,bn.bengali,en.sahih`,
+      `https://api.alquran.cloud/v1/surah/${surahNumber}/editions/quran-uthmani,bn.bengali,en.sahih,en.transliteration`,
       { next: { revalidate: 86400 } }
     );
     if (!res.ok) throw new Error("API error");
@@ -212,13 +219,19 @@ export async function fetchSurahAyahs(surahNumber: number): Promise<AyahItem[]> 
     if (json.code !== 200 || !Array.isArray(json.data) || json.data.length < 3) {
       throw new Error("Invalid API shape");
     }
-    const [ar, bn, en] = json.data;
+    const [ar, bn, en, tr] = json.data;
+    const curated = VERIFIED_FALLBACK_AYAHS[surahNumber];
     return ar.ayahs.map((a: { numberInSurah: number; number: number; text: string }, idx: number) => ({
       numberInSurah: a.numberInSurah,
       globalNumber: a.number,
       arabic: a.text,
       bangla: bn.ayahs[idx]?.text ?? "",
+      banglaPronunciation:
+        curated?.[idx]?.banglaPronunciation || arabicToBanglaPronunciation(a.text),
+      transliterationEn: tr?.ayahs?.[idx]?.text ?? curated?.[idx]?.transliterationEn ?? "",
       english: en.ayahs[idx]?.text ?? "",
+      tafsirBn: curated?.[idx]?.tafsirBn,
+      tafsirEn: curated?.[idx]?.tafsirEn,
       audioUrl: `https://cdn.islamic.network/quran/audio/128/ar.alafasy/${a.number}.mp3`,
     }));
   } catch {

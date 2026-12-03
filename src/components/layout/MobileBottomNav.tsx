@@ -40,6 +40,7 @@ export function MobileBottomNav() {
     { href: "/hadith", label: t.nav.hadith, icon: BookMarked },
     { href: "/dhikr", label: t.nav.dhikr, icon: Sparkles },
     { href: "/amal", label: t.nav.amal, icon: CheckSquare },
+    { href: "/names-of-allah", label: t.nav.namesOfAllah, icon: Sparkles },
     { href: "/qibla", label: t.nav.qibla, icon: Compass },
     { href: "/zakat-calculator", label: t.nav.zakat, icon: Calculator },
     { href: "/ramadan", label: t.nav.ramadan, icon: MoonStar },

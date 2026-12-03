@@ -20,6 +20,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/ramadan",
     "/islamic-questions",
     "/islamic-calendar",
+    "/names-of-allah",
     "/ask-ai",
     "/mosques",
   ].map((route) => ({

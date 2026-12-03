@@ -48,6 +48,9 @@ export function DhikrCounter({ compact = false }: { compact?: boolean }) {
   };
 
   const increment = () => {
+    if (typeof navigator !== "undefined" && "vibrate" in navigator) {
+      navigator.vibrate(18);
+    }
     const nextVal = currentCount + 1;
     const updated = { ...counts, [selectedId]: nextVal };
     setCounts(updated);

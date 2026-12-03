@@ -53,6 +53,8 @@ export interface AyahItem {
   globalNumber: number;
   arabic: string;
   bangla: string;
+  banglaPronunciation?: string;
+  transliterationEn?: string;
   english: string;
   tafsirBn?: string;
   tafsirEn?: string;

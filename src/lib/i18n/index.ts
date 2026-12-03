@@ -23,6 +23,7 @@ export interface Dictionary {
     mosques: string;
     calendar: string;
     amal: string;
+    namesOfAllah: string;
     admin: string;
     login: string;
     logout: string;
@@ -96,6 +97,7 @@ export const dictionaries: Record<Language, Dictionary> = {
       mosques: "নিকটস্থ মসজিদ",
       calendar: "ইসলামিক ক্যালেন্ডার",
       amal: "দৈনিক আমল",
+      namesOfAllah: "আল্লাহর ৯৯ নাম",
       admin: "অ্যাডমিন",
       login: "লগইন",
       logout: "লগআউট",
@@ -167,6 +169,7 @@ export const dictionaries: Record<Language, Dictionary> = {
       mosques: "Nearby Mosques",
       calendar: "Islamic Calendar",
       amal: "Daily Amal",
+      namesOfAllah: "99 Names of Allah",
       admin: "Admin",
       login: "Sign In",
       logout: "Sign Out",

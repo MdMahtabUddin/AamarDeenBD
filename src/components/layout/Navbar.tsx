@@ -97,6 +97,12 @@ export function Navbar() {
                     {t.nav.amal}
                   </Link>
                   <Link
+                    href="/names-of-allah"
+                    className="block px-3 py-2 rounded-lg text-sm hover:bg-emerald-50 dark:hover:bg-emerald-950/60"
+                  >
+                    {t.nav.namesOfAllah}
+                  </Link>
+                  <Link
                     href="/ask-ai"
                     className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm hover:bg-emerald-50 dark:hover:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-medium"
                   >
