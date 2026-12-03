@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState, useCallback } from "react";
+import Link from "next/link";
 import {
   Bookmark,
   Copy,
@@ -21,10 +22,12 @@ import {
   X,
   CheckCircle2,
   RotateCcw,
+  ArrowLeft,
+  ArrowRight,
 } from "lucide-react";
 import { useApp } from "@/components/providers/AppProvider";
 import { AyahItem, SurahMeta } from "@/lib/types";
-import { QURAN_RECITERS } from "@/lib/services/quran";
+import { QURAN_RECITERS, SURAH_LIST } from "@/lib/services/quran";
 import { arabicToBanglaPronunciation } from "@/lib/utils/arabicToBangla";
 import { evaluateRecitation, RecitationResult } from "@/lib/utils/recitationCheck";
 
@@ -77,6 +80,7 @@ export function QuranReader({
   const repeatAyahRef = useRef(repeatAyah);
   const playbackRateRef = useRef(playbackRate);
   const reciterRef = useRef(reciter);
+  const playAyahRef = useRef<(index: number) => void>(() => {});
 
   useEffect(() => {
     autoPlayRef.current = autoPlay;
@@ -150,9 +154,9 @@ export function QuranReader({
 
       audio.onended = () => {
         if (repeatAyahRef.current) {
-          playAyahByIndex(index);
+          playAyahRef.current(index);
         } else if (autoPlayRef.current && index + 1 < ayahs.length) {
-          playAyahByIndex(index + 1);
+          playAyahRef.current(index + 1);
         } else {
           setPlayingAyah(null);
           setIsPaused(false);
@@ -166,6 +170,21 @@ export function QuranReader({
     },
     [ayahs]
   );
+
+  useEffect(() => {
+    playAyahRef.current = playAyahByIndex;
+  }, [playAyahByIndex]);
+
+  const handleReciterChange = (nextReciter: string) => {
+    setReciter(nextReciter);
+    reciterRef.current = nextReciter;
+    if (playingAyah !== null && !isPaused) {
+      const idx = ayahs.findIndex((a) => a.numberInSurah === playingAyah);
+      if (idx !== -1) {
+        playAyahByIndex(idx);
+      }
+    }
+  };
 
   const handlePlayToggle = (ayah: AyahItem) => {
     const idx = ayahs.findIndex((a) => a.numberInSurah === ayah.numberInSurah);
@@ -196,7 +215,6 @@ export function QuranReader({
       return;
     }
 
-    // Pause Quran playback while user recites
     if (audioRef.current && !audioRef.current.paused) {
       audioRef.current.pause();
       setIsPaused(true);
@@ -391,7 +409,7 @@ export function QuranReader({
         </div>
 
         {showSettings && (
-          <div className="mt-4 p-4 rounded-2xl bg-black/25 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+          <div className="mt-4 p-4 rounded-2xl bg-black/25 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 text-xs">
             <label className="space-y-1.5">
               <span>{lang === "bn" ? `আরবি ফন্ট (${arabicSize}px)` : `Arabic Size (${arabicSize}px)`}</span>
               <input
@@ -415,10 +433,22 @@ export function QuranReader({
               />
             </label>
             <label className="space-y-1.5">
+              <span>{lang === "bn" ? `লাইন স্পেসিং (${lineSpacing})` : `Line Spacing (${lineSpacing})`}</span>
+              <input
+                type="range"
+                min={1.4}
+                max={2.4}
+                step={0.1}
+                value={lineSpacing}
+                onChange={(e) => setLineSpacing(Number(e.target.value))}
+                className="w-full accent-amber-400"
+              />
+            </label>
+            <label className="space-y-1.5">
               <span>{lang === "bn" ? "ক্বারী নির্বাচন" : "Reciter"}</span>
               <select
                 value={reciter}
-                onChange={(e) => setReciter(e.target.value)}
+                onChange={(e) => handleReciterChange(e.target.value)}
                 className="w-full px-2.5 py-1.5 rounded-lg bg-emerald-950 border border-white/20 text-white"
               >
                 {QURAN_RECITERS.map((r) => (
@@ -429,7 +459,7 @@ export function QuranReader({
               </select>
             </label>
             <div className="space-y-1.5">
-              <span>{lang === "bn" ? "অডিও স্পিড ও অনুবাদ" : "Audio Speed & Display"}</span>
+              <span>{lang === "bn" ? "অডিও স্পিড ও অনুবাদ" : "Speed & Display"}</span>
               <div className="flex items-center gap-1.5">
                 {[0.75, 1, 1.25].map((spd) => (
                   <button
@@ -463,8 +493,8 @@ export function QuranReader({
         <span>
           🎙️{" "}
           {lang === "bn"
-            ? "প্রতিটি আয়াতে 'তিলাওয়াত যাচাই' বাটনে ক্লিক করে আরবিতে পড়ুন — শুদ্ধ হলে Pass অথবা আবার চেষ্টা করার নির্দেশনা পাবেন।"
-            : "Tap 'Verify Recitation' on any Ayah to recite aloud — accurate recitation passes automatically with word-by-word feedback."}
+            ? "প্রতিটি আয়াতে 'ভয়েস যাচাই' বাটনে ক্লিক করে আরবিতে পড়ুন — শুদ্ধ হলে Pass অথবা আবার চেষ্টা করার নির্দেশনা পাবেন।"
+            : "Tap 'Recite' on any Ayah to recite aloud — accurate recitation passes automatically with word-by-word feedback."}
         </span>
         <span className="opacity-75">
           {lang === "bn"
@@ -738,6 +768,39 @@ export function QuranReader({
           })}
         </div>
       )}
+
+      {/* Previous / Next Surah Navigation */}
+      <div className="flex items-center justify-between gap-3 pt-2">
+        {surah.number > 1 ? (
+          <Link
+            href={`/quran/surah/${SURAH_LIST[surah.number - 2].slug}`}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white dark:bg-[#0d1c16] border border-emerald-900/10 hover:border-emerald-600/30 text-xs sm:text-sm font-semibold"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span>
+              {lang === "bn"
+                ? SURAH_LIST[surah.number - 2].nameBangla
+                : SURAH_LIST[surah.number - 2].nameEnglish}
+            </span>
+          </Link>
+        ) : (
+          <div />
+        )}
+
+        {surah.number < 114 && (
+          <Link
+            href={`/quran/surah/${SURAH_LIST[surah.number].slug}`}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-semibold"
+          >
+            <span>
+              {lang === "bn"
+                ? SURAH_LIST[surah.number].nameBangla
+                : SURAH_LIST[surah.number].nameEnglish}
+            </span>
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+        )}
+      </div>
 
       {/* Floating Sticky Audio Auto-Player Bar */}
       {playingAyah !== null && activeIdx !== -1 && (

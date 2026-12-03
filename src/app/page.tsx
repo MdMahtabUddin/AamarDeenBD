@@ -50,6 +50,7 @@ export default function HomePage() {
   }, []);
 
   const now = new Date();
+  const isFriday = now.getDay() === 5;
   const hijriDate = getHijriDateString(now, lang);
   const gregorianDate = getGregorianDateString(now, lang);
   const dailyAyah = getDailyAyah(now);
@@ -113,7 +114,7 @@ export default function HomePage() {
       {/* Hero Section */}
       <section className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
         <div className="space-y-2.5">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-100/80 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 text-xs font-semibold shadow-2xs">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-100/80 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 text-xs font-semibold shadow-2xs" suppressHydrationWarning>
             <span>🌙 {hijriDate}</span>
             <span className="opacity-40">•</span>
             <span>{gregorianDate}</span>
@@ -135,6 +136,29 @@ export default function HomePage() {
       <section>
         <PrayerCard compact />
       </section>
+
+      {/* Jumu'ah Sunnah Reminder on Fridays */}
+      {isFriday && (
+        <section className="rounded-2xl bg-gradient-to-r from-amber-500/15 via-emerald-500/10 to-emerald-700/15 border border-amber-500/25 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="space-y-1">
+            <div className="text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">
+              🕌 {lang === "bn" ? "জুমুআ মুবারক — শুক্রবারের সুন্নাহ" : "Jumu'ah Mubarak — Friday Sunnah"}
+            </div>
+            <p className="text-xs sm:text-sm text-slate-700 dark:text-emerald-100/85">
+              {lang === "bn"
+                ? "গোসল করা, উত্তম পোশাক পরা, সূরা আল-কাহফ তিলাওয়াত ও বেশি বেশি দরূদ শরীফ পাঠ করুন।"
+                : "Take Ghusl, wear clean attire, recite Surah Al-Kahf, and send abundant Durood upon the Prophet (ﷺ)."}
+            </p>
+          </div>
+          <Link
+            href="/quran/surah/al-kahf"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold shrink-0"
+          >
+            <BookOpen className="w-3.5 h-3.5" />
+            <span>{lang === "bn" ? "সূরা আল-কাহফ পড়ুন" : "Read Surah Al-Kahf"}</span>
+          </Link>
+        </section>
+      )}
 
       {/* Quick Actions */}
       <section className="space-y-3">

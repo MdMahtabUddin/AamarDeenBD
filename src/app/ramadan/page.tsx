@@ -70,7 +70,7 @@ export default function RamadanPage() {
                 <Clock className="w-3 h-3" />
                 <span>{lang === "bn" ? "ইফতার বাকি" : "Until Iftar"}</span>
               </div>
-              <div className="font-mono font-bold text-base sm:text-lg text-white">
+              <div className="font-mono font-bold text-base sm:text-lg text-white" suppressHydrationWarning>
                 {formatCountdown(remainingToIftar)}
               </div>
             </div>

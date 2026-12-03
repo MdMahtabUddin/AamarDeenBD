@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import { ShieldAlert, Users, BookOpen, Megaphone, Flag } from "lucide-react";
 import { useApp } from "@/components/providers/AppProvider";
 
@@ -42,25 +42,24 @@ export default function AdminPage() {
   const [bodyBn, setBodyBn] = useState("");
   const [bodyEn, setBodyEn] = useState("");
 
-  const load = () => {
-    setLoading(true);
-    fetch("/api/admin/overview")
-      .then(async (r) => {
-        if (r.status === 401 || r.status === 403) {
-          setForbidden(true);
-          return null;
-        }
-        return r.json();
-      })
-      .then((d) => {
-        if (d) setData(d);
-      })
-      .finally(() => setLoading(false));
-  };
+  const fetchOverview = useCallback(async () => {
+    try {
+      const r = await fetch("/api/admin/overview");
+      if (r.status === 401 || r.status === 403) {
+        setForbidden(true);
+        return;
+      }
+      const d = await r.json();
+      setForbidden(false);
+      setData(d);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    load();
-  }, [user]);
+    void fetchOverview();
+  }, [user, fetchOverview]);
 
   const addAnnouncement = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -79,7 +78,7 @@ export default function AdminPage() {
       setTitleEn("");
       setBodyBn("");
       setBodyEn("");
-      load();
+      void fetchOverview();
     }
   };
 

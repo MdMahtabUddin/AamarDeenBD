@@ -10,15 +10,17 @@ export function QiblaCompass() {
   const [heading, setHeading] = useState<number | null>(null);
   const [permissionState, setPermissionState] = useState<
     "idle" | "granted" | "denied" | "unsupported"
-  >("idle");
+  >(() => {
+    if (typeof window !== "undefined" && !("DeviceOrientationEvent" in window)) {
+      return "unsupported";
+    }
+    return "idle";
+  });
 
   const { bearing, distanceKm } = calculateQiblaDirection(location.lat, location.lng);
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    const hasOrientation = "DeviceOrientationEvent" in window;
-    if (!hasOrientation) {
-      setPermissionState("unsupported");
+    if (typeof window === "undefined" || !("DeviceOrientationEvent" in window)) {
       return;
     }
 
@@ -76,13 +78,11 @@ export function QiblaCompass() {
         {/* Compass Dial */}
         <div className="flex flex-col items-center justify-center">
           <div className="relative w-64 h-64 sm:w-72 sm:h-72 rounded-full border-4 border-emerald-700/20 dark:border-emerald-400/20 bg-gradient-to-b from-emerald-50/70 to-white dark:from-emerald-950/50 dark:to-[#0d1c16] shadow-inner flex items-center justify-center">
-            {/* Cardinal points */}
             <span className="absolute top-3 font-bold text-xs text-emerald-800 dark:text-emerald-300">N</span>
             <span className="absolute bottom-3 font-bold text-xs text-slate-400">S</span>
             <span className="absolute right-3.5 font-bold text-xs text-slate-400">E</span>
             <span className="absolute left-3.5 font-bold text-xs text-slate-400">W</span>
 
-            {/* Rotating Needle */}
             <div
               className="w-full h-full flex items-center justify-center transition-transform duration-300 ease-out"
               style={{ transform: `rotate(${needleRotation}deg)` }}

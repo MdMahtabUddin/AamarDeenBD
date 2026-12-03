@@ -61,7 +61,7 @@ export function PrayerCard({ compact = false }: { compact?: boolean }) {
           <div className="flex flex-wrap items-center gap-4 text-sm text-emerald-100/90 pt-1">
             <div>
               <span className="opacity-75">{t.home.countdown}: </span>
-              <span className="font-mono font-bold text-white text-base">
+              <span className="font-mono font-bold text-white text-base" suppressHydrationWarning>
                 {formatCountdown(info.remainingMs)}
               </span>
             </div>

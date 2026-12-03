@@ -23,15 +23,35 @@ function SearchContent() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (!q.trim()) {
-      setResults(null);
-      return;
+    let active = true;
+    const trimmed = q.trim();
+    if (!trimmed) {
+      queueMicrotask(() => {
+        if (active) {
+          setResults(null);
+          setLoading(false);
+        }
+      });
+      return () => {
+        active = false;
+      };
     }
-    setLoading(true);
-    fetch(`/api/search?q=${encodeURIComponent(q)}`)
-      .then((r) => r.json())
-      .then((data) => setResults(data))
-      .finally(() => setLoading(false));
+
+    const run = async () => {
+      setLoading(true);
+      try {
+        const r = await fetch(`/api/search?q=${encodeURIComponent(trimmed)}`);
+        const data = await r.json();
+        if (active) setResults(data);
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+    void run();
+
+    return () => {
+      active = false;
+    };
   }, [q]);
 
   return (

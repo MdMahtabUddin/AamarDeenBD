@@ -25,33 +25,39 @@ export function ProgressCard({ compact = false }: { compact?: boolean }) {
   const todayKey = new Date().toISOString().slice(0, 10);
 
   useEffect(() => {
-    const saved = localStorage.getItem(`amardeen_amal_${todayKey}`);
-    if (saved) {
-      try {
-        setCompleted(JSON.parse(saved));
-      } catch {}
-    }
-
-    // Calculate simple respectful streak from localStorage
-    let s = 0;
-    for (let i = 0; i < 30; i++) {
-      const d = new Date();
-      d.setDate(d.getDate() - i);
-      const k = d.toISOString().slice(0, 10);
-      const raw = localStorage.getItem(`amardeen_amal_${k}`);
-      if (raw) {
+    let active = true;
+    queueMicrotask(() => {
+      if (!active) return;
+      const saved = localStorage.getItem(`amardeen_amal_${todayKey}`);
+      if (saved) {
         try {
-          const arr = JSON.parse(raw);
-          if (Array.isArray(arr) && arr.length > 0) s++;
-          else if (i > 0) break;
-        } catch {
+          setCompleted(JSON.parse(saved));
+        } catch {}
+      }
+
+      let s = 0;
+      for (let i = 0; i < 30; i++) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        const k = d.toISOString().slice(0, 10);
+        const raw = localStorage.getItem(`amardeen_amal_${k}`);
+        if (raw) {
+          try {
+            const arr = JSON.parse(raw);
+            if (Array.isArray(arr) && arr.length > 0) s++;
+            else if (i > 0) break;
+          } catch {
+            break;
+          }
+        } else if (i > 0) {
           break;
         }
-      } else if (i > 0) {
-        break;
       }
-    }
-    setStreak(s);
+      setStreak(s);
+    });
+    return () => {
+      active = false;
+    };
   }, [todayKey]);
 
   const toggleItem = async (id: string) => {

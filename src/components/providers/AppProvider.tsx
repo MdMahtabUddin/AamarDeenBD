@@ -1,8 +1,9 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useState, useCallback } from "react";
+import React, { createContext, useContext, useEffect, useState, useCallback, useRef } from "react";
 import { dictionaries, Dictionary } from "@/lib/i18n";
 import { Language, LocationConfig, PrayerSettings, UserSession } from "@/lib/types";
+import { getNextPrayerInfo } from "@/lib/services/prayer";
 
 export const DEFAULT_LOCATION: LocationConfig = {
   name: "Dhaka, Bangladesh",
@@ -48,6 +49,16 @@ interface AppContextValue {
 
 const AppContext = createContext<AppContextValue | undefined>(undefined);
 
+function readStorageJson<T>(key: string, fallback: T): T {
+  if (typeof window === "undefined") return fallback;
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [lang, setLangState] = useState<Language>("bn");
   const [theme, setThemeState] = useState<"light" | "dark">("light");
@@ -61,6 +72,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   });
   const [reportContext, setReportContext] = useState<string | null>(null);
   const [hydrated, setHydrated] = useState(false);
+  const notifiedPrayersRef = useRef<Set<string>>(new Set());
 
   const refreshUser = useCallback(async () => {
     try {
@@ -80,43 +92,68 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    const savedLang = localStorage.getItem("amardeen_lang") as Language | null;
-    if (savedLang === "bn" || savedLang === "en") setLangState(savedLang);
+    let active = true;
+    queueMicrotask(() => {
+      if (!active) return;
+      const savedLang = localStorage.getItem("amardeen_lang") as Language | null;
+      if (savedLang === "bn" || savedLang === "en") setLangState(savedLang);
 
-    const savedTheme = localStorage.getItem("amardeen_theme") as "light" | "dark" | null;
-    if (savedTheme === "dark" || savedTheme === "light") {
-      setThemeState(savedTheme);
-      document.documentElement.classList.toggle("dark", savedTheme === "dark");
-    }
+      const savedTheme = localStorage.getItem("amardeen_theme") as "light" | "dark" | null;
+      if (savedTheme === "dark" || savedTheme === "light") {
+        setThemeState(savedTheme);
+        document.documentElement.classList.toggle("dark", savedTheme === "dark");
+      }
 
-    const savedLoc = localStorage.getItem("amardeen_location");
-    if (savedLoc) {
-      try {
-        setLocationState(JSON.parse(savedLoc));
-      } catch {}
-    }
-
-    const savedSettings = localStorage.getItem("amardeen_prayer_settings");
-    if (savedSettings) {
-      try {
-        setPrayerSettingsState(JSON.parse(savedSettings));
-      } catch {}
-    }
-
-    const savedBookmarks = localStorage.getItem("amardeen_bookmarks");
-    if (savedBookmarks) {
-      try {
-        setBookmarks(JSON.parse(savedBookmarks));
-      } catch {}
-    }
-
-    setHydrated(true);
-    refreshUser();
+      setLocationState(readStorageJson("amardeen_location", DEFAULT_LOCATION));
+      setPrayerSettingsState(readStorageJson("amardeen_prayer_settings", DEFAULT_PRAYER_SETTINGS));
+      setBookmarks(
+        readStorageJson("amardeen_bookmarks", {
+          quran: [],
+          dua: [],
+          hadith: [],
+        })
+      );
+      setHydrated(true);
+      void refreshUser();
+    });
 
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("/sw.js").catch(() => {});
     }
+
+    return () => {
+      active = false;
+    };
   }, [refreshUser]);
+
+  // Prayer notification scheduler when user enables alerts
+  useEffect(() => {
+    if (!prayerSettings.notificationsEnabled || typeof Notification === "undefined") return;
+    if (Notification.permission !== "granted") return;
+
+    const checkPrayerAlert = () => {
+      const now = new Date();
+      const info = getNextPrayerInfo(location.lat, location.lng, now, prayerSettings);
+      const minsLeft = Math.floor(info.remainingMs / 60000);
+      const todayKey = `${now.toISOString().slice(0, 10)}_${info.next}`;
+      if (minsLeft <= prayerSettings.notifyBeforeMinutes && !notifiedPrayersRef.current.has(todayKey)) {
+        notifiedPrayersRef.current.add(todayKey);
+        const prayerLabel = dictionaries[lang].prayers[info.next];
+        const title = lang === "bn" ? `${prayerLabel} নামাজের সময় আসন্ন` : `${prayerLabel} prayer time is approaching`;
+        const body =
+          lang === "bn"
+            ? `${minsLeft} মিনিট পর ${prayerLabel}-এর ওয়াক্ত শুরু হবে (${location.nameBn})।`
+            : `${prayerLabel} begins in ${minsLeft} minutes (${location.name}).`;
+        try {
+          new Notification(title, { body, icon: "/icon.svg" });
+        } catch {}
+      }
+    };
+
+    checkPrayerAlert();
+    const timer = setInterval(checkPrayerAlert, 30000);
+    return () => clearInterval(timer);
+  }, [prayerSettings, location, lang]);
 
   const syncPreferences = useCallback(
     async (payload: Record<string, unknown>) => {

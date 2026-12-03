@@ -23,14 +23,21 @@ export function DhikrCounter({ compact = false }: { compact?: boolean }) {
   const todayKey = new Date().toISOString().slice(0, 10);
 
   useEffect(() => {
-    const saved = localStorage.getItem(`amardeen_dhikr_${todayKey}`);
-    if (saved) {
-      try {
-        setCounts(JSON.parse(saved));
-      } catch {}
-    }
-    const savedTotal = Number(localStorage.getItem("amardeen_dhikr_total") || "0");
-    setTotalAllTime(savedTotal);
+    let active = true;
+    queueMicrotask(() => {
+      if (!active) return;
+      const saved = localStorage.getItem(`amardeen_dhikr_${todayKey}`);
+      if (saved) {
+        try {
+          setCounts(JSON.parse(saved));
+        } catch {}
+      }
+      const savedTotal = Number(localStorage.getItem("amardeen_dhikr_total") || "0");
+      setTotalAllTime(savedTotal);
+    });
+    return () => {
+      active = false;
+    };
   }, [todayKey]);
 
   const currentCount = counts[selectedId] || 0;
