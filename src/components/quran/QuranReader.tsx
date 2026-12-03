@@ -18,7 +18,6 @@ import {
   SkipBack,
   SkipForward,
   Repeat,
-  ListMusic,
   X,
   CheckCircle2,
   RotateCcw,
@@ -366,17 +365,6 @@ export function QuranReader({
                 )}
               </button>
             )}
-
-            <button
-              type="button"
-              onClick={() => setAutoPlay((v) => !v)}
-              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-colors ${
-                autoPlay ? "bg-white/20 text-amber-200" : "bg-white/10 text-white/70"
-              }`}
-            >
-              <ListMusic className="w-3.5 h-3.5" />
-              <span>{lang === "bn" ? `অটো-নেক্সট: ${autoPlay ? "চালু" : "বন্ধ"}` : `Auto-Next: ${autoPlay ? "On" : "Off"}`}</span>
-            </button>
 
             <button
               type="button"

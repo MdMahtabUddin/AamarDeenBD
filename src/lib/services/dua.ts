@@ -290,7 +290,23 @@ export const VERIFIED_DUAS: DuaItem[] = [
   },
 ];
 
+function isRamadanMonth(date: Date): boolean {
+  try {
+    const parts = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", {
+      month: "numeric",
+    }).formatToParts(date);
+    const monthPart = parts.find((p) => p.type === "month")?.value;
+    return monthPart === "9";
+  } catch {
+    return false;
+  }
+}
+
 export function getDailyDua(date = new Date()): DuaItem {
-  const idx = Math.floor(date.getTime() / 86400000) % VERIFIED_DUAS.length;
-  return VERIFIED_DUAS[idx];
+  const ramadanNow = isRamadanMonth(date);
+  const pool = ramadanNow
+    ? VERIFIED_DUAS
+    : VERIFIED_DUAS.filter((d) => d.slug !== "ramadan" && d.slug !== "hajj-umrah");
+  const idx = Math.floor(date.getTime() / 86400000) % pool.length;
+  return pool[idx];
 }
