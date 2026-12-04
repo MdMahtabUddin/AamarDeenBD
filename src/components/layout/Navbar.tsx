@@ -12,11 +12,12 @@ import {
   ShieldCheck,
   Sparkles,
   ChevronDown,
+  Bookmark,
 } from "lucide-react";
 import { useApp } from "@/components/providers/AppProvider";
 
 export function Navbar() {
-  const { lang, setLang, t, theme, toggleTheme, user } = useApp();
+  const { lang, setLang, t, theme, toggleTheme, user, bookmarks } = useApp();
   const pathname = usePathname();
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState("");
@@ -158,6 +159,21 @@ export function Navbar() {
             >
               {theme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             </button>
+
+            {/* Bookmarks Quick Link */}
+            <Link
+              href="/profile"
+              aria-label="Bookmarks"
+              className="relative p-2 rounded-xl border border-emerald-900/10 dark:border-emerald-400/15 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 text-amber-600 dark:text-amber-400 transition-colors"
+              title={lang === "bn" ? "সংরক্ষিত বুকমার্ক" : "Saved Bookmarks"}
+            >
+              <Bookmark className="w-4 h-4" />
+              {bookmarks.quran.length + bookmarks.dua.length + bookmarks.hadith.length > 0 && (
+                <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-emerald-700 text-white text-[10px] font-bold flex items-center justify-center">
+                  {bookmarks.quran.length + bookmarks.dua.length + bookmarks.hadith.length}
+                </span>
+              )}
+            </Link>
 
             {/* Admin Quick Link */}
             {user?.role === "ADMIN" && (

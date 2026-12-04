@@ -14,6 +14,7 @@ import {
 export function PrayerCard({ compact = false }: { compact?: boolean }) {
   const { lang, t, location, prayerSettings, setPrayerSettings } = useApp();
   const [now, setNow] = useState<Date>(() => new Date());
+  const [notifyStatus, setNotifyStatus] = useState<string | null>(null);
 
   useEffect(() => {
     const timer = setInterval(() => setNow(new Date()), 1000);
@@ -31,13 +32,23 @@ export function PrayerCard({ compact = false }: { compact?: boolean }) {
   ];
 
   const toggleNotifications = async () => {
-    if (!prayerSettings.notificationsEnabled && typeof Notification !== "undefined") {
-      const perm = await Notification.requestPermission();
-      if (perm !== "granted") return;
+    setNotifyStatus(null);
+    const nextEnabled = !prayerSettings.notificationsEnabled;
+    if (nextEnabled && typeof Notification !== "undefined" && Notification.permission !== "granted") {
+      try {
+        const perm = await Notification.requestPermission();
+        if (perm !== "granted") {
+          setNotifyStatus(
+            lang === "bn"
+              ? "ব্রাউজারে নোটিফিকেশন অনুমোদিত নয় (ইন-অ্যাপ রিমাইন্ডার চালু রাখা হয়েছে)।"
+              : "Browser notifications blocked — in-app prayer reminders enabled."
+          );
+        }
+      } catch {}
     }
     setPrayerSettings({
       ...prayerSettings,
-      notificationsEnabled: !prayerSettings.notificationsEnabled,
+      notificationsEnabled: nextEnabled,
     });
   };
 
@@ -104,6 +115,11 @@ export function PrayerCard({ compact = false }: { compact?: boolean }) {
       </div>
 
       {/* 6 Prayer Times Strip */}
+      {notifyStatus && (
+        <div className="mt-3 text-xs text-amber-200 bg-black/20 px-3 py-2 rounded-xl">
+          {notifyStatus}
+        </div>
+      )}
       <div className="mt-6 pt-5 border-t border-white/10 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
         {prayerOrder.map((p) => {
           const isNext = info.next === p.key;

@@ -1,13 +1,14 @@
 /**
- * Converts diacritized Arabic Quranic text (Uthmani / Imlaei) into readable Bangla pronunciation.
- * Note: Phonetic transliteration is an aid for learners; listening to authentic audio & learning Tajweed is recommended.
+ * Accurate Quranic Arabic-to-Bangla Phonetic Transliteration Engine
+ * Handles Shamsiyyah/Qamariyyah definite articles, Word of Majesty (Allah),
+ * Shadda, Sukun, Maddah, Superscript Alif, and Tanwin cleanly.
  */
 
 const CONSONANTS: Record<string, string> = {
   "ا": "আ",
   "أ": "আ",
   "إ": "ই",
-  "آ": "আ",
+  "آ": "আ—",
   "ٱ": "",
   "ب": "ব",
   "ت": "ত",
@@ -23,12 +24,12 @@ const CONSONANTS: Record<string, string> = {
   "ش": "শ",
   "ص": "স",
   "ض": "দ",
-  "ط": "ত",
-  "ظ": "য",
+  "ط": "ত্ব",
+  "ظ": "য্ব",
   "ع": "আ",
   "غ": "গ",
   "ف": "ফ",
-  "ق": "ক",
+  "ق": "ক্ব",
   "ك": "ক",
   "ل": "ল",
   "م": "ম",
@@ -42,6 +43,10 @@ const CONSONANTS: Record<string, string> = {
   "ئ": "ই",
   "ؤ": "উ",
 };
+
+const SHAMSIYYAH = new Set([
+  "ت", "ث", "د", "ذ", "ر", "ز", "س", "ش", "ص", "ض", "ط", "ظ", "ل", "ن",
+]);
 
 const FATHA = "\u064E";
 const DAMMA = "\u064F";
@@ -58,7 +63,7 @@ const SKIP_MARKS = new Set([
   "\u06D6", "\u06D7", "\u06D8", "\u06D9", "\u06DA", "\u06DB", "\u06DC",
   "\u06DF", "\u06E0", "\u06E1", "\u06E2", "\u06E3", "\u06E4", "\u06E5",
   "\u06E6", "\u06E7", "\u06E8", "\u06EA", "\u06EB", "\u06EC", "\u06ED",
-  "\u0640", // tatweel
+  "\u0640",
 ]);
 
 function isDiacritic(ch: string): boolean {
@@ -77,14 +82,46 @@ function isDiacritic(ch: string): boolean {
   );
 }
 
-function convertWord(word: string): string {
+function stripMarks(s: string): string {
+  return Array.from(s)
+    .filter((c) => !isDiacritic(c))
+    .join("");
+}
+
+function convertWord(word: string, isFirstWord: boolean): string {
+  const plain = stripMarks(word);
+
+  // Special exact handling for Word of Majesty (Allah / Lillah / Billah / Wallah)
+  if (plain === "ٱلله" || plain === "الله") {
+    return word.includes(KASRA) && word.endsWith("هِ") ? "আল্লা-হি" : "আল্লা-হু";
+  }
+  if (plain === "لله") {
+    return "লিল্লা-হি";
+  }
+  if (plain === "بالله" || plain === "بٱلله") {
+    return "বিল্লা-হি";
+  }
+  if (plain === "والله" || plain === "وٱلله") {
+    return "ওয়াল্লা-হু";
+  }
+
   const chars = Array.from(word);
   let out = "";
   let i = 0;
 
-  // Handle common "ال" prefix cleanly
-  if (word.startsWith("ٱلْ") || word.startsWith("الْ") || word.startsWith("ال")) {
-    // Let general loop handle with slight cleanup at end
+  // Handle definite article ٱل / ال
+  if ((chars[0] === "ٱ" || chars[0] === "ا") && chars[1] === "ل") {
+    let idx = 2;
+    while (idx < chars.length && isDiacritic(chars[idx])) idx++;
+    const nextLetter = chars[idx];
+    if (nextLetter && SHAMSIYYAH.has(nextLetter)) {
+      // Shamsiyyah: Alif + assimilated sun letter
+      out += isFirstWord ? "আ" : "আ";
+      i = idx;
+    } else {
+      out += "আল";
+      i = idx;
+    }
   }
 
   while (i < chars.length) {
@@ -101,7 +138,6 @@ function convertWord(word: string): string {
       continue;
     }
 
-    // Collect diacritics attached to this consonant
     let j = i + 1;
     let hasShadda = false;
     let vowel = "";
@@ -123,7 +159,8 @@ function convertWord(word: string): string {
     }
 
     // Long vowel Alif after Fatha
-    if (ch === "ا" && out.endsWith("া")) {
+    if (ch === "ا" && !vowel && out.endsWith("া")) {
+      out = out.slice(0, -1) + "া-";
       i = j;
       continue;
     }
@@ -146,7 +183,22 @@ function convertWord(word: string): string {
       }
     }
 
-    // Special starting Alif/Hamza handling
+    // Waaw with fatha/kasra/damma sounds like "ওয়া" / "উ"
+    if (ch === "و" && vowel) {
+      const wMap: Record<string, string> = {
+        "া": "ওয়া",
+        "ি": "উই",
+        "ু": "উ",
+        "ান": "ওয়ান",
+        "িন": "উইন",
+        "ুন": "উন",
+      };
+      out += (hasShadda ? "ও" : "") + (wMap[vowel] || "ও");
+      i = j;
+      continue;
+    }
+
+    // Starting Alif / Hamza with vowel
     if ((ch === "ا" || ch === "أ" || ch === "إ" || ch === "ٱ") && vowel) {
       const startMap: Record<string, string> = {
         "া": "আ",
@@ -172,9 +224,10 @@ function convertWord(word: string): string {
     }
 
     if (vowel === "া" && (ch === "ع" || ch === "ا" || ch === "أ")) {
-      piece = hasMadd ? "আ—" : "আ";
+      piece = hasMadd ? "আ-" : "আ";
     } else if (vowel) {
       piece += vowel;
+      if (hasMadd && vowel === "া") piece += "-";
     }
 
     out += piece;
@@ -186,10 +239,6 @@ function convertWord(word: string): string {
 
 export function arabicToBanglaPronunciation(arabic: string): string {
   if (!arabic) return "";
-  return arabic
-    .trim()
-    .split(/\s+/)
-    .map(convertWord)
-    .filter(Boolean)
-    .join(" ");
+  const words = arabic.trim().split(/\s+/).filter(Boolean);
+  return words.map((w, idx) => convertWord(w, idx === 0)).filter(Boolean).join(" ");
 }

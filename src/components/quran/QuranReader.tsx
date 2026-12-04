@@ -23,6 +23,7 @@ import {
   RotateCcw,
   ArrowLeft,
   ArrowRight,
+  Pencil,
 } from "lucide-react";
 import { useApp } from "@/components/providers/AppProvider";
 import { AyahItem, SurahMeta } from "@/lib/types";
@@ -70,6 +71,19 @@ export function QuranReader({
   const [listeningAyah, setListeningAyah] = useState<number | null>(null);
   const [voiceResults, setVoiceResults] = useState<Record<number, RecitationResult>>({});
   const [voiceError, setVoiceError] = useState<string | null>(null);
+
+  // Custom Bangla pronunciation editor state
+  const [customProns, setCustomProns] = useState<Record<string, string>>(() => {
+    if (typeof window === "undefined") return {};
+    try {
+      const raw = localStorage.getItem("amardeen_custom_pron");
+      return raw ? JSON.parse(raw) : {};
+    } catch {
+      return {};
+    }
+  });
+  const [editingPronAyah, setEditingPronAyah] = useState<number | null>(null);
+  const [pronDraft, setPronDraft] = useState("");
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
@@ -296,11 +310,35 @@ export function QuranReader({
   };
 
   const handleCopy = async (ayah: AyahItem) => {
-    const pron = ayah.banglaPronunciation || arabicToBanglaPronunciation(ayah.arabic);
+    const key = `${surah.number}:${ayah.numberInSurah}`;
+    const pron = customProns[key] || ayah.banglaPronunciation || arabicToBanglaPronunciation(ayah.arabic);
     const text = `${ayah.arabic}\nউচ্চারণ: ${pron}\n\n${ayah.bangla}\n${ayah.english}\n— ${surah.nameEnglish} (${surah.number}:${ayah.numberInSurah})`;
     await navigator.clipboard.writeText(text);
     setCopiedId(ayah.numberInSurah);
     setTimeout(() => setCopiedId(null), 1800);
+  };
+
+  const saveCustomPronunciation = async (ayahNum: number, submitToAdmin: boolean) => {
+    const key = `${surah.number}:${ayahNum}`;
+    const trimmed = pronDraft.trim();
+    if (!trimmed) return;
+    const updated = { ...customProns, [key]: trimmed };
+    setCustomProns(updated);
+    localStorage.setItem("amardeen_custom_pron", JSON.stringify(updated));
+    setEditingPronAyah(null);
+
+    if (submitToAdmin) {
+      try {
+        await fetch("/api/report", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            context: `Bangla Pronunciation Suggestion (${surah.nameEnglish} ${key})`,
+            details: trimmed,
+          }),
+        });
+      } catch {}
+    }
   };
 
   const handleShare = async (ayah: AyahItem) => {
@@ -517,7 +555,9 @@ export function QuranReader({
             const isListening = listeningAyah === ayah.numberInSurah;
             const voiceRes = voiceResults[ayah.numberInSurah];
             const banglaPron =
-              ayah.banglaPronunciation || arabicToBanglaPronunciation(ayah.arabic);
+              customProns[bmKey] ||
+              ayah.banglaPronunciation ||
+              arabicToBanglaPronunciation(ayah.arabic);
 
             return (
               <div
@@ -645,14 +685,70 @@ export function QuranReader({
 
                 {/* Bangla Pronunciation */}
                 {showPronunciation && banglaPron && (
-                  <div className="px-4 py-2.5 rounded-2xl bg-emerald-50/60 dark:bg-emerald-950/35 border border-emerald-900/5 text-sm text-emerald-900 dark:text-emerald-200">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 mr-2">
-                      {lang === "bn" ? "বাংলা উচ্চারণ:" : "Pronunciation:"}
-                    </span>
-                    <span className="font-medium leading-relaxed">{banglaPron}</span>
+                  <div className="px-4 py-2.5 rounded-2xl bg-emerald-50/60 dark:bg-emerald-950/35 border border-emerald-900/5 text-sm text-emerald-900 dark:text-emerald-200 space-y-2">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 mr-2">
+                          {lang === "bn" ? "বাংলা উচ্চারণ:" : "Pronunciation:"}
+                        </span>
+                        <span className="font-medium leading-relaxed">{banglaPron}</span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingPronAyah(
+                            editingPronAyah === ayah.numberInSurah ? null : ayah.numberInSurah
+                          );
+                          setPronDraft(banglaPron);
+                        }}
+                        className="p-1.5 rounded-lg hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 shrink-0"
+                        title={lang === "bn" ? "শুদ্ধ বাংলা উচ্চারণ লিখুন" : "Edit Bangla Pronunciation"}
+                      >
+                        <Pencil className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
                     {ayah.transliterationEn && (
-                      <div className="text-xs text-slate-500 dark:text-emerald-100/55 mt-0.5 italic">
+                      <div className="text-xs text-slate-500 dark:text-emerald-100/55 italic">
                         {ayah.transliterationEn}
+                      </div>
+                    )}
+
+                    {editingPronAyah === ayah.numberInSurah && (
+                      <div className="pt-2 border-t border-emerald-900/10 space-y-2">
+                        <input
+                          type="text"
+                          value={pronDraft}
+                          onChange={(e) => setPronDraft(e.target.value)}
+                          placeholder={
+                            lang === "bn"
+                              ? "সঠিক বাংলা উচ্চারণ লিখুন..."
+                              : "Write refined Bangla pronunciation..."
+                          }
+                          className="w-full px-3 py-2 rounded-xl border border-emerald-900/15 bg-white dark:bg-[#0d1c16] text-sm"
+                        />
+                        <div className="flex flex-wrap gap-2">
+                          <button
+                            type="button"
+                            onClick={() => saveCustomPronunciation(ayah.numberInSurah, false)}
+                            className="px-3 py-1.5 rounded-lg bg-emerald-700 text-white text-xs font-semibold"
+                          >
+                            {lang === "bn" ? "সংরক্ষণ করুন" : "Save Locally"}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => saveCustomPronunciation(ayah.numberInSurah, true)}
+                            className="px-3 py-1.5 rounded-lg bg-amber-500 text-emerald-950 text-xs font-semibold"
+                          >
+                            {lang === "bn" ? "সংরক্ষণ ও অ্যাডমিনকে পাঠান" : "Save & Suggest to Admin"}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setEditingPronAyah(null)}
+                            className="px-3 py-1.5 rounded-lg border border-emerald-900/15 text-xs"
+                          >
+                            {t.common.close}
+                          </button>
+                        </div>
                       </div>
                     )}
                   </div>

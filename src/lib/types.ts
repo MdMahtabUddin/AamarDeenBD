@@ -121,4 +121,8 @@ export interface MosqueItem {
   lng: number;
   jummahTime?: string;
   prayerInfo?: string;
+  womenPrayer?: boolean;
+  womenNoteBn?: string;
+  womenNoteEn?: string;
+  source?: "openstreetmap" | "verified-directory";
 }

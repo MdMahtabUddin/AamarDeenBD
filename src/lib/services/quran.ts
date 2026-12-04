@@ -145,6 +145,21 @@ export const VERIFIED_FALLBACK_AYAHS: Record<number, AyahItem[]> = {
     { numberInSurah: 3, globalNumber: 6224, arabic: "لَمْ يَلِدْ وَلَمْ يُولَدْ", banglaPronunciation: "লাম ইয়ালিদ ওয়া লাম ইয়ূলাদ", transliterationEn: "Lam yalid wa lam yoolad", bangla: "তিনি কাউকে জন্ম দেননি এবং তাঁকেও জন্ম দেওয়া হয়নি।", english: "He neither begets nor is born,", audioUrl: "https://cdn.islamic.network/quran/audio/128/ar.alafasy/6224.mp3" },
     { numberInSurah: 4, globalNumber: 6225, arabic: "وَلَمْ يَكُن لَّهُۥ كُفُوًا أَحَدٌۢ", banglaPronunciation: "ওয়া লাম ইয়াকুল্লাহূ কুফুওয়ান আহাদ", transliterationEn: "Wa lam yakul-lahoo kufuwan ahad", bangla: "এবং তাঁর সমতুল্য কেউ নেই।", english: "Nor is there to Him any equivalent.\"", audioUrl: "https://cdn.islamic.network/quran/audio/128/ar.alafasy/6225.mp3" },
   ],
+  113: [
+    { numberInSurah: 1, globalNumber: 6226, arabic: "قُلْ أَعُوذُ بِرَبِّ ٱلْفَلَقِ", banglaPronunciation: "কুল আঊযু বিরাব্বিল ফালাক্ব", transliterationEn: "Qul a'oozu bi-rabbil-falaq", bangla: "বলুন, আমি আশ্রয় প্রার্থনা করছি ভোরের প্রতিপালকের,", english: "Say, \"I seek refuge in the Lord of daybreak", audioUrl: "https://cdn.islamic.network/quran/audio/128/ar.alafasy/6226.mp3" },
+    { numberInSurah: 2, globalNumber: 6227, arabic: "مِن شَرِّ مَا خَلَقَ", banglaPronunciation: "মিন শাররি মা খালাক্ব", transliterationEn: "Min sharri maa khalaq", bangla: "তিনি যা সৃষ্টি করেছেন তার অনিষ্ট থেকে,", english: "From the evil of that which He created", audioUrl: "https://cdn.islamic.network/quran/audio/128/ar.alafasy/6227.mp3" },
+    { numberInSurah: 3, globalNumber: 6228, arabic: "وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ", banglaPronunciation: "ওয়া মিন শাররি গা-সিক্বিন ইযা ওয়াক্বাব", transliterationEn: "Wa min sharri ghaasiqin izaa waqab", bangla: "এবং অন্ধকার রাতের অনিষ্ট থেকে যখন তা গভীর হয়,", english: "And from the evil of darkness when it settles", audioUrl: "https://cdn.islamic.network/quran/audio/128/ar.alafasy/6228.mp3" },
+    { numberInSurah: 4, globalNumber: 6229, arabic: "وَمِن شَرِّ ٱلنَّفَّٰثَٰتِ فِى ٱلْعُقَدِ", banglaPronunciation: "ওয়া মিন শাররিন নাফফা-ছা-তি ফিল উক্বাদ", transliterationEn: "Wa min sharrin-naffaathaati fil-'uqad", bangla: "এবং গ্রন্থিতে ফুঁকদানকারী নারীদের অনিষ্ট থেকে,", english: "And from the evil of the blowers in knots", audioUrl: "https://cdn.islamic.network/quran/audio/128/ar.alafasy/6229.mp3" },
+    { numberInSurah: 5, globalNumber: 6230, arabic: "وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ", banglaPronunciation: "ওয়া মিন শাররি হা-সিদিন ইযা হাসাদ", transliterationEn: "Wa min sharri haasidin izaa hasad", bangla: "এবং হিংসুকের অনিষ্ট থেকে যখন সে হিংসা করে।\"", english: "And from the evil of an envier when he envies.\"", audioUrl: "https://cdn.islamic.network/quran/audio/128/ar.alafasy/6230.mp3" },
+  ],
+  114: [
+    { numberInSurah: 1, globalNumber: 6231, arabic: "قُلْ أَعُوذُ بِرَبِّ ٱلنَّاسِ", banglaPronunciation: "কুল আঊযু বিরাব্বিন না-স", transliterationEn: "Qul a'oozu bi-rabbin-naas", bangla: "বলুন, আমি আশ্রয় প্রার্থনা করছি মানুষের প্রতিপালকের,", english: "Say, \"I seek refuge in the Lord of mankind,", audioUrl: "https://cdn.islamic.network/quran/audio/128/ar.alafasy/6231.mp3" },
+    { numberInSurah: 2, globalNumber: 6232, arabic: "مَلِكِ ٱلنَّاسِ", banglaPronunciation: "মালিকিন না-স", transliterationEn: "Malikin-naas", bangla: "মানুষের অধিপতির,", english: "The Sovereign of mankind,", audioUrl: "https://cdn.islamic.network/quran/audio/128/ar.alafasy/6232.mp3" },
+    { numberInSurah: 3, globalNumber: 6233, arabic: "إِلَٰهِ ٱلنَّاسِ", banglaPronunciation: "ইলা-হিন না-স", transliterationEn: "Ilaahin-naas", bangla: "মানুষের উপাস্যের (নিকট),", english: "The God of mankind,", audioUrl: "https://cdn.islamic.network/quran/audio/128/ar.alafasy/6233.mp3" },
+    { numberInSurah: 4, globalNumber: 6234, arabic: "مِن شَرِّ ٱلْوَسْوَاسِ ٱلْخَنَّاسِ", banglaPronunciation: "মিন শাররিল ওয়াসওয়া-সিল খান্না-স", transliterationEn: "Min sharril-waswaasil-khannaas", bangla: "আত্মগোপনকারী কুমন্ত্রণাদাতার অনিষ্ট থেকে,", english: "From the evil of the retreating whisperer -", audioUrl: "https://cdn.islamic.network/quran/audio/128/ar.alafasy/6234.mp3" },
+    { numberInSurah: 5, globalNumber: 6235, arabic: "ٱلَّذِى يُوَسْوِسُ فِى صُدُورِ ٱلنَّاسِ", banglaPronunciation: "আল্লাযী ইউওয়াসউইসু ফী সুদূরিন না-স", transliterationEn: "Allazee yuwaswisu fee sudoorin-naas", bangla: "যে মানুষের অন্তরে কুমন্ত্রণা দেয়,", english: "Who whispers [evil] into the breasts of mankind -", audioUrl: "https://cdn.islamic.network/quran/audio/128/ar.alafasy/6235.mp3" },
+    { numberInSurah: 6, globalNumber: 6236, arabic: "مِنَ ٱلْجِنَّةِ وَٱلنَّاسِ", banglaPronunciation: "মিনাল জিন্নাতি ওয়ান্না-স", transliterationEn: "Minal-jinnati wan-naas", bangla: "জিন ও মানুষের মধ্য থেকে।\"", english: "From among the jinn and mankind.\"", audioUrl: "https://cdn.islamic.network/quran/audio/128/ar.alafasy/6236.mp3" },
+  ],
 };
 
 export interface DailyAyah {
@@ -154,6 +169,7 @@ export interface DailyAyah {
   surahNameEn: string;
   ayahNumber: number;
   arabic: string;
+  banglaPronunciation: string;
   bangla: string;
   english: string;
   audioUrl: string;
@@ -167,6 +183,7 @@ const DAILY_AYAHS: DailyAyah[] = [
     surahNameEn: "Surah Ash-Sharh",
     ayahNumber: 6,
     arabic: "إِنَّ مَعَ ٱلْعُسْرِ يُسْرًا",
+    banglaPronunciation: "ইন্না মা'আল উসরি ইউসরা",
     bangla: "নিশ্চয়ই কষ্টের সাথেই স্বস্তি রয়েছে।",
     english: "Indeed, with hardship [will be] ease.",
     audioUrl: "https://cdn.islamic.network/quran/audio/128/ar.alafasy/6096.mp3",
@@ -178,6 +195,7 @@ const DAILY_AYAHS: DailyAyah[] = [
     surahNameEn: "Surah Al-Baqarah",
     ayahNumber: 153,
     arabic: "يَٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُوا۟ ٱسْتَعِينُوا۟ بِٱلصَّبْرِ وَٱلصَّلَوٰةِ ۚ إِنَّ ٱللَّهَ مَعَ ٱلصَّٰبِرِينَ",
+    banglaPronunciation: "ইয়া আইয়্যুহাল্লাযীনা আ-মানুসতাঈনূ বিসসাবরি ওয়াস সালা-হ, ইন্নাল্লা-হা মা'আস সা-বিরীন",
     bangla: "হে ঈমানদারগণ! তোমরা ধৈর্য ও নামাজের মাধ্যমে সাহায্য প্রার্থনা কর। নিশ্চয়ই আল্লাহ ধৈর্যশীলদের সাথে আছেন।",
     english: "O you who have believed, seek help through patience and prayer. Indeed, Allah is with the patient.",
     audioUrl: "https://cdn.islamic.network/quran/audio/128/ar.alafasy/160.mp3",
@@ -189,6 +207,7 @@ const DAILY_AYAHS: DailyAyah[] = [
     surahNameEn: "Surah Ar-Ra'd",
     ayahNumber: 28,
     arabic: "أَلَا بِذِكْرِ ٱللَّهِ تَطْمَئِنُّ ٱلْقُلُوبُ",
+    banglaPronunciation: "আলা বিযিকরিল্লা-হি তাত্বমা-ইন্নুল কুলূব",
     bangla: "জেনে রাখো, আল্লাহর স্মরণেই হৃদয় প্রশান্তি লাভ করে।",
     english: "Unquestionably, by the remembrance of Allah hearts are assured.",
     audioUrl: "https://cdn.islamic.network/quran/audio/128/ar.alafasy/1735.mp3",

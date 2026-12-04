@@ -54,7 +54,8 @@ export default function HomePage() {
   const hijriDate = getHijriDateString(now, lang);
   const gregorianDate = getGregorianDateString(now, lang);
   const dailyAyah = getDailyAyah(now);
-  const dailyAyahPron = arabicToBanglaPronunciation(dailyAyah.arabic);
+  const dailyAyahPron =
+    dailyAyah.banglaPronunciation || arabicToBanglaPronunciation(dailyAyah.arabic);
   const dailyDua = getDailyDua(now);
   const dailyHadith =
     VERIFIED_HADITHS[Math.floor(now.getTime() / 86400000) % VERIFIED_HADITHS.length];
@@ -433,12 +434,12 @@ export default function HomePage() {
               <span>{t.home.nearbyMosques}</span>
             </div>
             <h3 className="font-bold text-lg">
-              {lang === "bn" ? "আপনার আশেপাশের মসজিদ খুঁজুন" : "Find Nearby Mosques"}
+              {lang === "bn" ? "মসজিদ ম্যাপ ও মহিলাদের জুমুআ" : "Mosque Map & Women's Jummah"}
             </h3>
             <p className="text-xs text-slate-500 dark:text-emerald-100/65">
               {lang === "bn"
-                ? "লোকেশন অনুমতি দিয়ে নিকটতম মসজিদ ও দিকনির্দেশনা দেখুন"
-                : "Use your location to discover nearby mosques & get directions"}
+                ? "লাইভ ম্যাপ, নিকটতম মসজিদ ও যেসব মসজিদে মহিলাদের নামাজ-জুমুআর ব্যবস্থা আছে তা দেখুন"
+                : "Interactive map, nearby mosques & directory of mosques with women's prayer/Jummah spaces"}
             </p>
           </div>
           <ArrowRight className="w-5 h-5 text-emerald-700 dark:text-emerald-400 shrink-0" />
