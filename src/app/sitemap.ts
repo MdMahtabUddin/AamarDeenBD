@@ -4,7 +4,7 @@ import { DUA_CATEGORIES } from "@/lib/services/dua";
 import { KNOWLEDGE_ARTICLES } from "@/lib/services/knowledge";
 import { BANGLADESH_CITIES } from "@/lib/services/prayer";
 
-const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://amardeen.com";
+const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://aamar-deen.vercel.app";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const staticRoutes = [

@@ -9,6 +9,6 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ["/admin", "/api/", "/profile"],
       },
     ],
-    sitemap: "https://amardeen.com/sitemap.xml",
+    sitemap: "https://aamar-deen.vercel.app/sitemap.xml",
   };
 }
