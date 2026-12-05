@@ -22,6 +22,9 @@ import { SearchBox } from "@/components/common/SearchBox";
 import { ShareButtons } from "@/components/common/ShareButtons";
 import { ShareImageButton } from "@/components/common/ShareImageButton";
 import { RamadanCountdown } from "@/components/home/RamadanCountdown";
+import { KhatmTracker } from "@/components/home/KhatmTracker";
+import { IslamicEvents } from "@/components/home/IslamicEvents";
+import { ModernHub } from "@/components/home/ModernHub";
 import { getDailyAyah } from "@/lib/services/quran";
 import { getDailyDua } from "@/lib/services/dua";
 import { VERIFIED_HADITHS } from "@/lib/services/hadith";
@@ -133,6 +136,15 @@ export default function HomePage() {
       {/* Next Prayer Card */}
       <section>
         <PrayerCard compact />
+      </section>
+
+      {/* Modern Hub: live clock, premium cards, random hadith */}
+      <ModernHub />
+
+      {/* Khatm Tracker + Islamic Days */}
+      <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <KhatmTracker />
+        <IslamicEvents />
       </section>
 
       {/* Jumu'ah Sunnah Reminder on Fridays */}
