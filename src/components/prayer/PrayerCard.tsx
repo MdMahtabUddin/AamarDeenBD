@@ -7,6 +7,8 @@ import { useApp } from "@/components/providers/AppProvider";
 import {
   formatCountdown,
   formatTime,
+  getGregorianDateString,
+  getHijriDateString,
   getNextPrayerInfo,
   PrayerName,
 } from "@/lib/services/prayer";
@@ -80,6 +82,12 @@ export function PrayerCard({ compact = false }: { compact?: boolean }) {
               <MapPin className="w-4 h-4 text-amber-300" />
               <span>{lang === "bn" ? location.nameBn : location.name}</span>
             </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 pt-1" suppressHydrationWarning>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-xs font-semibold text-emerald-50">
+              🌙 {getHijriDateString(now, lang)}
+            </span>
+            <span className="text-xs text-emerald-100/75">{getGregorianDateString(now, lang)}</span>
           </div>
         </div>
 

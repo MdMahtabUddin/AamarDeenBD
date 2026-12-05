@@ -8,14 +8,10 @@ import {
   Pause,
   Share2,
   ArrowRight,
-  ShieldCheck,
   Mic,
 } from "lucide-react";
 import { useApp } from "@/components/providers/AppProvider";
 import { PrayerCard } from "@/components/prayer/PrayerCard";
-import { ProgressCard } from "@/components/amal/ProgressCard";
-import { DhikrCounter } from "@/components/dhikr/DhikrCounter";
-import { SearchBox } from "@/components/common/SearchBox";
 import { ShareButtons } from "@/components/common/ShareButtons";
 import { ShareImageButton } from "@/components/common/ShareImageButton";
 import { RamadanCountdown } from "@/components/home/RamadanCountdown";
@@ -25,11 +21,7 @@ import { ModernHub } from "@/components/home/ModernHub";
 import { MoreFeatures } from "@/components/home/MoreFeatures";
 import { getDailyAyah } from "@/lib/services/quran";
 import { getDailyDua } from "@/lib/services/dua";
-import { VERIFIED_HADITHS } from "@/lib/services/hadith";
-import { KNOWLEDGE_ARTICLES } from "@/lib/services/knowledge";
-import { ASMA_UL_HUSNA } from "@/lib/services/names";
 import { arabicToBanglaPronunciation } from "@/lib/utils/arabicToBangla";
-import { getGregorianDateString, getHijriDateString } from "@/lib/services/prayer";
 
 export default function HomePage() {
   const { lang, t } = useApp();
@@ -55,16 +47,10 @@ export default function HomePage() {
 
   const now = new Date();
   const isFriday = now.getDay() === 5;
-  const hijriDate = getHijriDateString(now, lang);
-  const gregorianDate = getGregorianDateString(now, lang);
   const dailyAyah = getDailyAyah(now);
   const dailyAyahPron =
     dailyAyah.banglaPronunciation || arabicToBanglaPronunciation(dailyAyah.arabic);
   const dailyDua = getDailyDua(now);
-  const dailyHadith =
-    VERIFIED_HADITHS[Math.floor(now.getTime() / 86400000) % VERIFIED_HADITHS.length];
-  const dailyName =
-    ASMA_UL_HUSNA[Math.floor(now.getTime() / 86400000) % ASMA_UL_HUSNA.length];
 
 
   const toggleDailyAudio = () => {
@@ -90,7 +76,7 @@ export default function HomePage() {
   };
 
   return (
-    <div className="space-y-10 sm:space-y-14 animate-fade-up">
+    <div className="space-y-8 sm:space-y-10 animate-fade-up">
       {/* Subtle Live Announcement Bar + Ramadan countdown (right) */}
       <div className="rounded-2xl bg-emerald-50/90 dark:bg-emerald-950/50 border border-emerald-900/10 dark:border-emerald-400/15 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
         {announcement ? (
@@ -110,18 +96,6 @@ export default function HomePage() {
         )}
         <RamadanCountdown variant="compact" />
       </div>
-
-      {/* Hijri date (left) + Search (right) */}
-      <section className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="inline-flex shrink-0 items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-100/80 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 text-xs font-semibold shadow-2xs" suppressHydrationWarning>
-          <span>🌙 {hijriDate}</span>
-          <span className="opacity-40">•</span>
-          <span>{gregorianDate}</span>
-        </div>
-        <div className="w-full sm:max-w-md">
-          <SearchBox />
-        </div>
-      </section>
 
       {/* Next Prayer Card */}
       <section>
@@ -289,112 +263,6 @@ export default function HomePage() {
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
-        </div>
-      </section>
-
-      {/* Daily Hadith & Asma ul-Husna Highlight */}
-      <section className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 rounded-3xl bg-white dark:bg-[#0d1c16] border border-emerald-900/10 dark:border-emerald-400/15 p-6 shadow-xs flex flex-col justify-between space-y-4">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
-              📜 {lang === "bn" ? "আজকের সহীহ হাদিস" : "Today's Verified Hadith"}
-            </span>
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-800 dark:text-amber-300 text-xs font-semibold">
-              <ShieldCheck className="w-3.5 h-3.5" />
-              {dailyHadith.grade}
-            </span>
-          </div>
-          <p className="font-arabic text-xl sm:text-2xl leading-loose text-right text-emerald-950 dark:text-emerald-50">
-            {dailyHadith.arabic}
-          </p>
-          <p className="text-sm sm:text-base font-medium text-slate-800 dark:text-emerald-50/90 leading-relaxed">
-            {lang === "bn" ? dailyHadith.bangla : dailyHadith.english}
-          </p>
-          <ShareButtons
-            title="AmarDeen Daily Hadith"
-            text={`${dailyHadith.arabic}\n\n${lang === "bn" ? dailyHadith.bangla : dailyHadith.english}\n— ${lang === "bn" ? dailyHadith.collectionBn : dailyHadith.collection} #${dailyHadith.hadithNumber}`}
-          />
-          <div className="flex items-center justify-between pt-2 border-t border-emerald-900/10 text-xs text-slate-500">
-            <span>
-              {lang === "bn" ? dailyHadith.collectionBn : dailyHadith.collection} • #
-              {dailyHadith.hadithNumber}
-            </span>
-            <Link
-              href="/hadith"
-              className="font-semibold text-emerald-700 dark:text-emerald-400 hover:underline inline-flex items-center gap-1"
-            >
-              <span>{t.common.seeAll}</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-        </div>
-
-        {/* Asma ul-Husna Card */}
-        <Link
-          href="/names-of-allah"
-          className="rounded-3xl bg-gradient-to-br from-emerald-800 to-[#062e23] text-white p-6 shadow-md hover:shadow-xl transition-all flex flex-col justify-between space-y-4 group"
-        >
-          <div className="flex items-center justify-between text-xs text-amber-300 font-semibold">
-            <span>✨ {lang === "bn" ? "আসমাউল হুসনা" : "Asma ul-Husna"}</span>
-            <span>#{dailyName.number} / 99</span>
-          </div>
-          <div className="text-center py-2 space-y-1.5">
-            <div className="font-arabic text-4xl text-amber-200 group-hover:scale-105 transition-transform">
-              {dailyName.arabic}
-            </div>
-            <div className="font-bold text-lg">
-              {lang === "bn" ? dailyName.banglaPron : dailyName.transliteration}
-            </div>
-            <div className="text-xs text-emerald-100/80">
-              {lang === "bn" ? dailyName.meaningBn : dailyName.meaningEn}
-            </div>
-          </div>
-          <div className="flex items-center justify-between text-xs text-amber-200 pt-2 border-t border-white/15">
-            <span>{lang === "bn" ? "৯৯টি নাম দেখুন" : "Explore all 99 Names"}</span>
-            <ArrowRight className="w-4 h-4" />
-          </div>
-        </Link>
-      </section>
-
-      {/* Daily Amal & Dhikr Counter */}
-      <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <ProgressCard compact />
-        <DhikrCounter compact />
-      </section>
-
-      {/* Islamic Articles */}
-      <section className="space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="font-bold text-lg text-emerald-950 dark:text-emerald-50">
-            📚 {t.home.articles}
-          </h2>
-          <Link
-            href="/islamic-questions"
-            className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline inline-flex items-center gap-1"
-          >
-            <span>{t.common.seeAll}</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {KNOWLEDGE_ARTICLES.slice(0, 3).map((art) => (
-            <Link
-              key={art.id}
-              href={`/islamic-questions/${art.slug}`}
-              className="rounded-2xl bg-white dark:bg-[#0d1c16] border border-emerald-900/10 dark:border-emerald-400/15 p-5 shadow-xs hover:shadow-md hover:border-emerald-600/30 transition-all space-y-2"
-            >
-              <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">
-                {art.category}
-              </span>
-              <h3 className="font-bold text-base text-emerald-950 dark:text-emerald-50">
-                {lang === "bn" ? art.questionBn : art.questionEn}
-              </h3>
-              <p className="text-xs text-slate-600 dark:text-emerald-100/70 line-clamp-2">
-                {lang === "bn" ? art.shortAnswerBn : art.shortAnswerEn}
-              </p>
-            </Link>
-          ))}
         </div>
       </section>
 
