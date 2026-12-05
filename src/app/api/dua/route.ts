@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { DuaItem } from "@/lib/types";
+import { arabicToBanglaPronunciation } from "@/lib/utils/arabicToBangla";
 
 // Open dua data from the official Hisnul Muslim (Fortress of the Muslim)
 // API. Client design is unchanged; only the information source is external.
@@ -49,7 +50,7 @@ export async function GET(req: NextRequest) {
     titleEn: title,
     titleBn: title,
     arabic: d.ARABIC_TEXT,
-    transliterationBn: d.TRANSLITERATED_TEXT || "",
+    transliterationBn: arabicToBanglaPronunciation(d.ARABIC_TEXT),
     meaningBn: d.TRANSLATED_TEXT || "",
     meaningEn: d.TRANSLATED_TEXT || "",
     reference: "Hisnul Muslim (Fortress of the Muslim)",

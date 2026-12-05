@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans, Hind_Siliguri, Amiri } from "next/font/google";
+import { Plus_Jakarta_Sans, Hind_Siliguri, Scheherazade_New } from "next/font/google";
 import "./globals.css";
 import { AppProvider } from "@/components/providers/AppProvider";
 import { Navbar } from "@/components/layout/Navbar";
@@ -21,7 +21,7 @@ const bengali = Hind_Siliguri({
   display: "swap",
 });
 
-const arabic = Amiri({
+const arabic = Scheherazade_New({
   subsets: ["arabic", "latin"],
   weight: ["400", "700"],
   variable: "--font-arabic",
