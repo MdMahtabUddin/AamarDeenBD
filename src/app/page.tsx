@@ -98,9 +98,9 @@ export default function HomePage() {
 
   return (
     <div className="space-y-8 animate-fade-up">
-      {/* Subtle Live Announcement Bar */}
-      {announcement && (
-        <div className="rounded-2xl bg-emerald-50/90 dark:bg-emerald-950/50 border border-emerald-900/10 dark:border-emerald-400/15 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+      {/* Subtle Live Announcement Bar + Ramadan countdown (right) */}
+      <div className="rounded-2xl bg-emerald-50/90 dark:bg-emerald-950/50 border border-emerald-900/10 dark:border-emerald-400/15 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+        {announcement ? (
           <div className="flex items-center gap-2">
             <span className="px-2 py-0.5 rounded-full bg-emerald-700 text-white font-semibold text-[10px]">
               {lang === "bn" ? "ঘোষণা" : "Notice"}
@@ -112,11 +112,14 @@ export default function HomePage() {
               {lang === "bn" ? announcement.body_bn : announcement.body_en}
             </span>
           </div>
-        </div>
-      )}
+        ) : (
+          <span />
+        )}
+        <RamadanCountdown variant="compact" />
+      </div>
 
-      {/* Hero Section: welcome (left) + small Ramadan countdown (right) */}
-      <section className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+      {/* Hero Section */}
+      <section>
         <div className="space-y-3 max-w-2xl">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-100/80 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 text-xs font-semibold shadow-2xs" suppressHydrationWarning>
             <span>🌙 {hijriDate}</span>
@@ -136,7 +139,6 @@ export default function HomePage() {
           </div>
         </div>
 
-        <RamadanCountdown variant="compact" />
       </section>
 
       {/* Next Prayer Card */}
