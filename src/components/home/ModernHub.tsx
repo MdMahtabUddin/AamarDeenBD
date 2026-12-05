@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
-import { Compass, Calculator, MapPin, Sparkles, RefreshCw, Clock3, ArrowUpRight } from "lucide-react";
+import { Compass, Calculator, MapPin, Sparkles, RefreshCw, ArrowUpRight } from "lucide-react";
 import { useApp } from "@/components/providers/AppProvider";
 import { VERIFIED_HADITHS } from "@/lib/services/hadith";
 
@@ -15,53 +15,13 @@ const CARDS = [
 
 export function ModernHub() {
   const { lang } = useApp();
-  const [now, setNow] = useState(() => new Date());
   const [hadithIdx, setHadithIdx] = useState(0);
 
-  useEffect(() => {
-    const id = setInterval(() => setNow(new Date()), 1000);
-    return () => clearInterval(id);
-  }, []);
 
-  const makkahTime = now.toLocaleTimeString(lang === "bn" ? "bn-BD" : "en-US", {
-    timeZone: "Asia/Riyadh", hour: "numeric", minute: "2-digit", second: "2-digit",
-  });
-  const dhakaTime = now.toLocaleTimeString(lang === "bn" ? "bn-BD" : "en-US", {
-    timeZone: "Asia/Dhaka", hour: "numeric", minute: "2-digit", second: "2-digit",
-  });
   const hadith = VERIFIED_HADITHS[hadithIdx % VERIFIED_HADITHS.length];
 
   return (
     <section className="space-y-4">
-      {/* Live Makkah / Dhaka clock */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-900 via-emerald-800 to-teal-900 text-white p-5 sm:p-6 shadow-lg">
-        <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-amber-400/20 blur-2xl" />
-        <div className="absolute -left-8 -bottom-12 h-36 w-36 rounded-full bg-teal-300/20 blur-2xl" />
-        <div className="relative flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <span className="grid h-11 w-11 place-items-center rounded-2xl bg-white/10 ring-1 ring-white/25 backdrop-blur">
-              <Clock3 className="h-5 w-5 text-amber-300" />
-            </span>
-            <div>
-              <div className="text-xs uppercase tracking-widest text-emerald-100/70">
-                {lang === "bn" ? "লাইভ সময়" : "Live Time"}
-              </div>
-              <div className="font-bold">{lang === "bn" ? "মক্কা ও ঢাকা" : "Makkah & Dhaka"}</div>
-            </div>
-          </div>
-          <div className="flex gap-6 text-right" suppressHydrationWarning>
-            <div>
-              <div className="text-[11px] uppercase tracking-wider text-emerald-100/70">{lang === "bn" ? "মক্কা" : "Makkah"}</div>
-              <div className="text-xl sm:text-2xl font-extrabold tabular-nums text-amber-300">{makkahTime}</div>
-            </div>
-            <div>
-              <div className="text-[11px] uppercase tracking-wider text-emerald-100/70">{lang === "bn" ? "ঢাকা" : "Dhaka"}</div>
-              <div className="text-xl sm:text-2xl font-extrabold tabular-nums">{dhakaTime}</div>
-            </div>
-          </div>
-        </div>
-      </div>
-
       {/* Premium feature cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {CARDS.map((c) => (
