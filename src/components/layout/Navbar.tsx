@@ -38,7 +38,6 @@ export function Navbar() {
 
   const primaryLinks = [
     { href: "/", label: t.nav.home },
-    { href: "/prayer-times", label: t.nav.prayer },
     { href: "/quran", label: t.nav.quran },
     { href: "/dua", label: t.nav.dua },
     { href: "/hadith", label: t.nav.hadith },

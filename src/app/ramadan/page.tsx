@@ -12,6 +12,7 @@ import {
 import { DuaCard } from "@/components/dua/DuaCard";
 import { VERIFIED_DUAS } from "@/lib/services/dua";
 import { ProgressCard } from "@/components/amal/ProgressCard";
+import { RamadanCountdown } from "@/components/home/RamadanCountdown";
 
 export default function RamadanPage() {
   const { lang, location, prayerSettings } = useApp();
@@ -77,6 +78,9 @@ export default function RamadanPage() {
           </div>
         </div>
       </div>
+
+      {/* Full Ramadan Countdown + Sehri/Iftar */}
+      <RamadanCountdown />
 
       {/* Ramadan Quran Plan, Taraweeh, Fidya, Laylatul Qadr */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">

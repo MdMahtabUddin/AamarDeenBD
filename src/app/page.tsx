@@ -115,34 +115,34 @@ export default function HomePage() {
         </div>
       )}
 
-      {/* Hero Section */}
-      <section className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
-        <div className="space-y-2.5">
+      {/* Hero Section: welcome (left) + small Ramadan countdown (right) */}
+      <section className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div className="space-y-3 max-w-2xl">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-100/80 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 text-xs font-semibold shadow-2xs" suppressHydrationWarning>
             <span>🌙 {hijriDate}</span>
             <span className="opacity-40">•</span>
             <span>{gregorianDate}</span>
           </div>
-          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-emerald-950 dark:text-emerald-50">
-            {t.greeting} 👋
+          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-emerald-950 dark:text-emerald-50">
+            {lang === "bn" ? "আমার দ্বীন প্ল্যাটফর্মে স্বাগতম" : "Welcome to AmarDeen"}
           </h1>
-          <p className="text-base sm:text-lg text-slate-600 dark:text-emerald-100/75">
-            {t.tagline}
+          <p className="text-base sm:text-lg leading-relaxed text-slate-600 dark:text-emerald-100/75">
+            {lang === "bn"
+              ? "সঠিক নামাজের সময়, কুরআন ও সহীহ দোয়া-হাদিস নিয়ে আপনার প্রতিদিনের দ্বীনি সঙ্গী।"
+              : "Your daily Islamic companion with accurate prayer times, Quran, and authentic dua & hadith."}
           </p>
+          <div className="w-full max-w-md pt-1">
+            <SearchBox />
+          </div>
         </div>
 
-        <div className="w-full lg:max-w-md">
-          <SearchBox />
-        </div>
+        <RamadanCountdown variant="compact" />
       </section>
 
       {/* Next Prayer Card */}
       <section>
         <PrayerCard compact />
       </section>
-
-      {/* Ramadan Countdown + Sehri/Iftar */}
-      <RamadanCountdown />
 
       {/* Jumu'ah Sunnah Reminder on Fridays */}
       {isFriday && (

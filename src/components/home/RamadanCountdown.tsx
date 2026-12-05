@@ -32,7 +32,7 @@ function findNextRamadanStart(from: Date): Date | null {
  * Ramadan countdown + today's Sehri/Iftar times — the card everyone
  * checks daily as Ramadan approaches and throughout the month.
  */
-export function RamadanCountdown() {
+export function RamadanCountdown({ variant = "full" }: { variant?: "full" | "compact" }) {
   const { lang, location, prayerSettings } = useApp();
   const [now, setNow] = useState(() => new Date());
 
@@ -71,6 +71,33 @@ export function RamadanCountdown() {
     { value: minutes, label: lang === "bn" ? "মিনিট" : "Mins" },
     { value: seconds, label: lang === "bn" ? "সেকেন্ড" : "Secs" },
   ];
+
+  if (variant === "compact") {
+    const pad = (n: number) => String(n).padStart(2, "0");
+    return (
+      <Link
+        href="/ramadan"
+        className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-gradient-to-r from-emerald-800 to-emerald-700 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-emerald-800/25 ring-1 ring-amber-300/40 transition-all hover:-translate-y-px hover:shadow-xl"
+        suppressHydrationWarning
+      >
+        <MoonStar className="h-4 w-4 text-amber-300" />
+        {inRamadan ? (
+          <span>
+            {lang === "bn" ? `রমজান চলছে — আজ ${hijri.day} রমজান` : `Ramadan is here — Day ${hijri.day}`}
+          </span>
+        ) : (
+          <span>
+            {lang === "bn" ? "রমজান আসছে" : "Ramadan in"} — {days}{" "}
+            {lang === "bn" ? "দিন" : "days"},{" "}
+            <span className="tabular-nums text-amber-300">
+              {pad(hours)}:{pad(minutes)}:{pad(seconds)}
+            </span>
+          </span>
+        )}
+        <ArrowRight className="h-3.5 w-3.5 text-emerald-100/80" />
+      </Link>
+    );
+  }
 
   return (
     <section className="overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-800 via-emerald-900 to-[#022c22] text-white shadow-lg">
