@@ -19,6 +19,9 @@ import { PrayerCard } from "@/components/prayer/PrayerCard";
 import { ProgressCard } from "@/components/amal/ProgressCard";
 import { DhikrCounter } from "@/components/dhikr/DhikrCounter";
 import { SearchBox } from "@/components/common/SearchBox";
+import { ShareButtons } from "@/components/common/ShareButtons";
+import { ShareImageButton } from "@/components/common/ShareImageButton";
+import { RamadanCountdown } from "@/components/home/RamadanCountdown";
 import { getDailyAyah } from "@/lib/services/quran";
 import { getDailyDua } from "@/lib/services/dua";
 import { VERIFIED_HADITHS } from "@/lib/services/hadith";
@@ -137,6 +140,9 @@ export default function HomePage() {
       <section>
         <PrayerCard compact />
       </section>
+
+      {/* Ramadan Countdown + Sehri/Iftar */}
+      <RamadanCountdown />
 
       {/* Jumu'ah Sunnah Reminder on Fridays */}
       {isFriday && (
@@ -276,6 +282,18 @@ export default function HomePage() {
               <Share2 className="w-3.5 h-3.5" />
             </button>
           </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <ShareButtons
+              title="AmarDeen Daily Ayah"
+              text={`${dailyAyah.arabic}\n\n${lang === "bn" ? dailyAyah.bangla : dailyAyah.english}\n— ${lang === "bn" ? dailyAyah.surahNameBn : dailyAyah.surahNameEn} (${dailyAyah.surahNumber}:${dailyAyah.ayahNumber})`}
+            />
+            <ShareImageButton
+              heading={lang === "bn" ? "আজকের আয়াত" : "Ayah of the Day"}
+              arabic={dailyAyah.arabic}
+              translation={lang === "bn" ? dailyAyah.bangla : dailyAyah.english}
+              reference={`${lang === "bn" ? dailyAyah.surahNameBn : dailyAyah.surahNameEn} (${dailyAyah.surahNumber}:${dailyAyah.ayahNumber})`}
+            />
+          </div>
         </div>
 
         {/* Today's Dua */}
@@ -307,6 +325,10 @@ export default function HomePage() {
             </p>
           </div>
 
+          <ShareButtons
+            title="AmarDeen Daily Dua"
+            text={`${dailyDua.arabic}\n\n${lang === "bn" ? dailyDua.meaningBn : dailyDua.meaningEn}\n— ${dailyDua.reference}`}
+          />
           <div className="flex items-center justify-between pt-3 border-t border-emerald-900/10 dark:border-emerald-400/10 text-xs">
             <span className="text-slate-500 dark:text-emerald-100/60">{dailyDua.reference}</span>
             <Link
@@ -338,6 +360,10 @@ export default function HomePage() {
           <p className="text-sm sm:text-base font-medium text-slate-800 dark:text-emerald-50/90 leading-relaxed">
             {lang === "bn" ? dailyHadith.bangla : dailyHadith.english}
           </p>
+          <ShareButtons
+            title="AmarDeen Daily Hadith"
+            text={`${dailyHadith.arabic}\n\n${lang === "bn" ? dailyHadith.bangla : dailyHadith.english}\n— ${lang === "bn" ? dailyHadith.collectionBn : dailyHadith.collection} #${dailyHadith.hadithNumber}`}
+          />
           <div className="flex items-center justify-between pt-2 border-t border-emerald-900/10 text-xs text-slate-500">
             <span>
               {lang === "bn" ? dailyHadith.collectionBn : dailyHadith.collection} • #

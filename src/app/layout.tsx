@@ -6,6 +6,7 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { MobileBottomNav } from "@/components/layout/MobileBottomNav";
 import { ReportModal } from "@/components/common/ReportModal";
+import { InstallPrompt } from "@/components/common/InstallPrompt";
 
 const sans = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -87,6 +88,7 @@ export default function RootLayout({
           <Footer />
           <MobileBottomNav />
           <ReportModal />
+          <InstallPrompt />
         </AppProvider>
       </body>
     </html>
