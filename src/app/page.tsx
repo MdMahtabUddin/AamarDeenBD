@@ -118,27 +118,16 @@ export default function HomePage() {
         <RamadanCountdown variant="compact" />
       </div>
 
-      {/* Hero Section */}
-      <section>
-        <div className="space-y-3 max-w-2xl">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-100/80 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 text-xs font-semibold shadow-2xs" suppressHydrationWarning>
-            <span>🌙 {hijriDate}</span>
-            <span className="opacity-40">•</span>
-            <span>{gregorianDate}</span>
-          </div>
-          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-emerald-950 dark:text-emerald-50">
-            {lang === "bn" ? "আমার দ্বীন প্ল্যাটফর্মে স্বাগতম" : "Welcome to AmarDeen"}
-          </h1>
-          <p className="text-base sm:text-lg leading-relaxed text-slate-600 dark:text-emerald-100/75">
-            {lang === "bn"
-              ? "সঠিক নামাজের সময়, কুরআন ও সহীহ দোয়া-হাদিস নিয়ে আপনার প্রতিদিনের দ্বীনি সঙ্গী।"
-              : "Your daily Islamic companion with accurate prayer times, Quran, and authentic dua & hadith."}
-          </p>
-          <div className="w-full max-w-md pt-1">
-            <SearchBox />
-          </div>
+      {/* Hijri date (left) + Search (right) */}
+      <section className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="inline-flex shrink-0 items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-100/80 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 text-xs font-semibold shadow-2xs" suppressHydrationWarning>
+          <span>🌙 {hijriDate}</span>
+          <span className="opacity-40">•</span>
+          <span>{gregorianDate}</span>
         </div>
-
+        <div className="w-full sm:max-w-md">
+          <SearchBox />
+        </div>
       </section>
 
       {/* Next Prayer Card */}
