@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState, useCallback, useRef } from "react";
 import dynamic from "next/dynamic";
 import { MapPin, Navigation, Compass, Users, ExternalLink } from "lucide-react";
 import { useApp } from "@/components/providers/AppProvider";
@@ -28,6 +28,13 @@ export default function MosquesPage() {
   const [sourceAvailable, setSourceAvailable] = useState(true);
   const [viewMode, setViewMode] = useState<"both" | "all" | "women">("both");
   const [selectedMosque, setSelectedMosque] = useState<MosqueItem | null>(null);
+  const [gpsStatus, setGpsStatus] = useState<"idle" | "detecting" | "exact" | "denied">("idle");
+  const [gpsAccuracy, setGpsAccuracy] = useState<number | null>(null);
+  const autoGpsTriedRef = useRef(false);
+  const locationRef = useRef(location);
+  useEffect(() => {
+    locationRef.current = location;
+  }, [location]);
 
   useEffect(() => {
     let active = true;
@@ -35,15 +42,18 @@ export default function MosquesPage() {
       .then((r) => r.json())
       .then((data) => {
         if (!active) return;
-        const all: MosqueItem[] = data.mosques || [];
-        const regular: MosqueItem[] =
-          data.regularMosques || all.filter((m) => !m.womenPrayer);
-        const women: MosqueItem[] =
-          data.womenMosques || all.filter((m) => m.womenPrayer);
+        const byDistance = (a: MosqueItem, b: MosqueItem) => a.distanceKm - b.distanceKm;
+        const all: MosqueItem[] = [...(data.mosques || [])].sort(byDistance);
+        const regular: MosqueItem[] = [
+          ...(data.regularMosques || all.filter((m) => !m.womenPrayer)),
+        ].sort(byDistance);
+        const women: MosqueItem[] = [
+          ...(data.womenMosques || all.filter((m) => m.womenPrayer)),
+        ].sort(byDistance);
         setAllMosques(all);
         setRegularMosques(regular);
         setWomenMosques(women);
-        setSelectedMosque(all[0] || null);
+        setSelectedMosque(null);
         setSourceAvailable(data.sourceAvailable !== false);
       })
       .catch(() => {
@@ -62,24 +72,58 @@ export default function MosquesPage() {
     };
   }, [location.lat, location.lng]);
 
-  const detectAndFind = () => {
-    if (!navigator.geolocation) return;
+  const detectAndFind = useCallback(() => {
+    if (!navigator.geolocation) {
+      setGpsStatus("denied");
+      return;
+    }
+    setGpsStatus("detecting");
     setLoading(true);
     navigator.geolocation.getCurrentPosition(
-      (pos) => {
+      async (pos) => {
+        const { latitude: lat, longitude: lng, accuracy } = pos.coords;
+        setGpsAccuracy(typeof accuracy === "number" ? accuracy : null);
+        // Resolve the exact area name (e.g. Mohammadpur, Dhanmondi) so the
+        // suggestions are clearly anchored to where the user actually is.
+        let area = "";
+        try {
+          const res = await fetch(
+            `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=14&accept-language=bn,en`
+          );
+          if (res.ok) {
+            const data = await res.json();
+            const a = data.address || {};
+            area =
+              a.suburb || a.neighbourhood || a.quarter || a.city_district || a.town || a.city || "";
+          }
+        } catch {
+          // Area name is cosmetic; exact coordinates still drive the results.
+        }
+        setGpsStatus("exact");
         setLocation({
-          ...location,
-          name: `GPS (${pos.coords.latitude.toFixed(3)}, ${pos.coords.longitude.toFixed(3)})`,
-          nameBn: `বর্তমান অবস্থান (${pos.coords.latitude.toFixed(3)}, ${pos.coords.longitude.toFixed(3)})`,
-          lat: pos.coords.latitude,
-          lng: pos.coords.longitude,
+          ...locationRef.current,
+          name: area || `GPS (${lat.toFixed(3)}, ${lng.toFixed(3)})`,
+          nameBn: area || `বর্তমান অবস্থান (${lat.toFixed(3)}, ${lng.toFixed(3)})`,
+          city: area || locationRef.current.city,
+          lat,
+          lng,
         });
       },
       () => {
+        setGpsStatus("denied");
         setLoading(false);
-      }
+      },
+      { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
     );
-  };
+  }, [setLocation]);
+
+  // Use the exact device location by default so the nearest mosques around
+  // the user's own area (Mohammadpur, Dhanmondi, ...) are suggested first.
+  useEffect(() => {
+    if (autoGpsTriedRef.current) return;
+    autoGpsTriedRef.current = true;
+    detectAndFind();
+  }, [detectAndFind]);
 
   const handleSelectMosque = useCallback((m: MosqueItem) => {
     setSelectedMosque(m);
@@ -90,8 +134,12 @@ export default function MosquesPage() {
   const mapMarkers =
     viewMode === "women" ? womenMosques : allMosques;
 
+  const formatDistance = (km: number) =>
+    km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(km < 10 ? 2 : 1)} km`;
+
   const renderMosqueCard = (m: MosqueItem) => {
     const isSelected = selectedMosque?.id === m.id;
+    const isNearest = allMosques[0]?.id === m.id;
     return (
       <div
         key={m.id}
@@ -107,8 +155,15 @@ export default function MosquesPage() {
             <h3 className="font-bold text-base text-emerald-950 dark:text-emerald-50">
               {m.name}
             </h3>
-            <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-xs font-semibold shrink-0">
-              {m.distanceKm} km
+            <span className="flex flex-col items-end gap-1 shrink-0">
+              <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-xs font-semibold">
+                {formatDistance(m.distanceKm)}
+              </span>
+              {isNearest && (
+                <span className="px-2.5 py-0.5 rounded-full bg-emerald-700 text-white text-[11px] font-bold">
+                  {lang === "bn" ? "সবচেয়ে কাছের" : "Nearest"}
+                </span>
+              )}
             </span>
           </div>
           <p className="text-xs text-slate-500 dark:text-emerald-100/65">{m.address}</p>
@@ -164,6 +219,23 @@ export default function MosquesPage() {
           <p className="text-sm text-slate-600 dark:text-emerald-100/70">
             {lang === "bn" ? location.nameBn : location.name}
           </p>
+          <p className="text-xs text-emerald-700 dark:text-emerald-300">
+            {gpsStatus === "detecting"
+              ? lang === "bn"
+                ? "আপনার exact location খোঁজা হচ্ছে…"
+                : "Finding your exact location…"
+              : gpsStatus === "exact"
+              ? lang === "bn"
+                ? "আপনার exact location অনুযায়ী সবচেয়ে কাছের মসজিদ আগে দেখানো হচ্ছে"
+                : "Showing the nearest mosques first, based on your exact location"
+              : gpsStatus === "denied"
+              ? lang === "bn"
+                ? "GPS পাওয়া যায়নি — নির্বাচিত শহরের আশেপাশের মসজিদ দেখানো হচ্ছে"
+                : "GPS unavailable — showing mosques around the selected city"
+              : lang === "bn"
+              ? "সবচেয়ে কাছের মসজিদ আগে দেখানো হচ্ছে"
+              : "Nearest mosques are shown first"}
+          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -193,6 +265,8 @@ export default function MosquesPage() {
               const city = BANGLADESH_CITIES[e.target.value];
               if (city) {
                 setLoading(true);
+                setGpsStatus("idle");
+                setGpsAccuracy(null);
                 setLocation(city);
               }
             }}
@@ -287,6 +361,7 @@ export default function MosquesPage() {
           selectedMosque={selectedMosque}
           onSelectMosque={handleSelectMosque}
           lang={lang}
+          userAccuracy={gpsAccuracy}
         />
       </div>
 

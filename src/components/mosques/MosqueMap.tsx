@@ -12,6 +12,7 @@ interface MosqueMapProps {
   selectedMosque: MosqueItem | null;
   onSelectMosque: (m: MosqueItem) => void;
   lang: "bn" | "en";
+  userAccuracy?: number | null;
 }
 
 export function MosqueMap({
@@ -21,6 +22,7 @@ export function MosqueMap({
   selectedMosque,
   onSelectMosque,
   lang,
+  userAccuracy,
 }: MosqueMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
@@ -84,6 +86,17 @@ export function MosqueMap({
       )
       .addTo(group);
 
+    // GPS accuracy circle around the exact user position
+    if (userAccuracy && userAccuracy > 0) {
+      L.circle([centerLat, centerLng], {
+        radius: userAccuracy,
+        color: "#2563eb",
+        weight: 1,
+        fillColor: "#2563eb",
+        fillOpacity: 0.12,
+      }).addTo(group);
+    }
+
     // Mosque pins
     mosques.forEach((m) => {
       const isWomen = Boolean(m.womenPrayer);
@@ -121,7 +134,19 @@ export function MosqueMap({
 
       markersByIdRef.current[m.id] = marker;
     });
-  }, [mosques, centerLat, centerLng, lang, onSelectMosque]);
+    // Frame the exact user position together with the nearest mosques so
+    // the closest suggestions around the user's area are visible first.
+    if (mapRef.current && mosques.length > 0) {
+      const nearest = [...mosques]
+        .sort((a, b) => a.distanceKm - b.distanceKm)
+        .slice(0, 10);
+      const bounds = L.latLngBounds([
+        [centerLat, centerLng],
+        ...nearest.map((m) => [m.lat, m.lng] as [number, number]),
+      ]);
+      mapRef.current.fitBounds(bounds, { padding: [36, 36], maxZoom: 15 });
+    }
+  }, [mosques, centerLat, centerLng, lang, onSelectMosque, userAccuracy]);
 
   // Pan & open popup when a card is clicked
   useEffect(() => {

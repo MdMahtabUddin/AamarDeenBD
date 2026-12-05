@@ -128,10 +128,11 @@ const VERIFIED_WOMEN_FRIENDLY_MOSQUES: Array<{
   },
 ];
 
-async function queryNominatim(lat: number, lng: number): Promise<MosqueItem[]> {
-  const delta = 0.055; // ~5.5 km bounding box
+async function queryNominatim(lat: number, lng: number, delta = 0.035): Promise<MosqueItem[]> {
+  // Tight box around the exact location by default; callers widen it only
+  // when an area has too few mapped mosques nearby.
   const viewbox = `${lng - delta},${lat + delta},${lng + delta},${lat - delta}`;
-  const terms = ["মসজিদ", "masjid", "mosque"];
+  const terms = ["মসজিদ", "জামে মসজিদ", "জামে", "jame masjid", "masjid", "mosque"];
   const headers = {
     Accept: "application/json",
     "User-Agent": "AmarDeenApp/1.0 (https://amardeen.com)",
@@ -144,7 +145,7 @@ async function queryNominatim(lat: number, lng: number): Promise<MosqueItem[]> {
       try {
         const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(
           term
-        )}&format=jsonv2&limit=25&bounded=1&viewbox=${viewbox}`;
+        )}&format=jsonv2&limit=50&bounded=1&viewbox=${viewbox}`;
         const res = await fetch(url, { headers, signal: controller.signal });
         if (!res.ok) return [];
         return (await res.json()) as Array<{
@@ -197,10 +198,13 @@ async function queryNominatim(lat: number, lng: number): Promise<MosqueItem[]> {
   return items;
 }
 
-async function queryOverpassBbox(lat: number, lng: number): Promise<{ items: MosqueItem[]; ok: boolean }> {
-  const delta = 0.035;
-  const bbox = `${lat - delta},${lng - delta},${lat + delta},${lng + delta}`;
-  const query = `[out:json][timeout:8];(nwr["amenity"="place_of_worship"]["religion"="muslim"](${bbox});nwr["building"="mosque"](${bbox}););out center 40;`;
+async function queryOverpassAround(
+  lat: number,
+  lng: number,
+  radiusMeters: number
+): Promise<{ items: MosqueItem[]; ok: boolean }> {
+  const around = `around:${radiusMeters},${lat},${lng}`;
+  const query = `[out:json][timeout:8];(nwr["amenity"="place_of_worship"]["religion"="muslim"](${around});nwr["building"="mosque"](${around}););out center 60;`;
   const endpoints = [
     "https://overpass-api.de/api/interpreter",
     "https://overpass.kumi.systems/api/interpreter",
@@ -211,10 +215,9 @@ async function queryOverpassBbox(lat: number, lng: number): Promise<{ items: Mos
     "User-Agent": "AmarDeenApp/1.0 (https://amardeen.com)",
   };
 
-  for (const url of endpoints) {
-    try {
+  const attempt = async (url: string): Promise<MosqueItem[]> => {
       const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 5000);
+      const timeout = setTimeout(() => controller.abort(), 6000);
       const res = await fetch(url, {
         method: "POST",
         body: `data=${encodeURIComponent(query)}`,
@@ -266,13 +269,16 @@ async function queryOverpassBbox(lat: number, lng: number): Promise<{ items: Mos
             }
           )
           .filter(Boolean) as MosqueItem[];
-        return { items, ok: true };
+        return items;
       }
-    } catch {
-      // Try next mirror
-    }
+      throw new Error(`Overpass mirror failed: ${res.status}`);
+  };
+  try {
+    const items = await Promise.any(endpoints.map(attempt));
+    return { items, ok: true };
+  } catch {
+    return { items: [], ok: false };
   }
-  return { items: [], ok: false };
 }
 
 export async function GET(req: NextRequest) {
@@ -283,10 +289,24 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "Valid lat and lng are required" }, { status: 400 });
   }
 
-  const [nominatimItems, overpassRes] = await Promise.all([
+  // Search tightly around the exact location first (e.g. Mohammadpur or
+  // Dhanmondi), expanding the radius only until enough nearby mosques are
+  // found, so the closest ones are always suggested first.
+  const [overpassRes, firstNominatimItems] = await Promise.all([
+    queryOverpassAround(lat, lng, 3000),
     queryNominatim(lat, lng),
-    queryOverpassBbox(lat, lng),
   ]);
+  // Every area works the same way: exact location first, nearest mosques
+  // first. Areas with sparse map data automatically widen the search box
+  // until there are enough nearby suggestions.
+  let nominatimItems = firstNominatimItems;
+  const nearbyCount = [...overpassRes.items, ...nominatimItems].filter(
+    (m) => m.distanceKm <= 5
+  ).length;
+  if (nearbyCount < 12) {
+    const widerItems = await queryNominatim(lat, lng, 0.09);
+    nominatimItems = [...nominatimItems, ...widerItems];
+  }
 
   const womenDirectory: MosqueItem[] = VERIFIED_WOMEN_FRIENDLY_MOSQUES.map((m) => ({
     id: m.id,
@@ -299,7 +319,7 @@ export async function GET(req: NextRequest) {
     womenNoteBn: m.womenNoteBn,
     womenNoteEn: m.womenNoteEn,
     source: "verified-directory" as const,
-  })).filter((m) => m.distanceKm <= 50);
+  })).filter((m) => m.distanceKm <= 25);
 
   // Merge all nearby mosques without near-coordinate duplicates
   const allMosques: MosqueItem[] = [...womenDirectory];
@@ -313,12 +333,13 @@ export async function GET(req: NextRequest) {
   }
 
   allMosques.sort((a, b) => a.distanceKm - b.distanceKm);
+  const nearestMosques = allMosques.slice(0, 60);
 
-  const womenMosques = allMosques.filter((m) => m.womenPrayer);
-  const regularMosques = allMosques.filter((m) => !m.womenPrayer);
+  const womenMosques = nearestMosques.filter((m) => m.womenPrayer);
+  const regularMosques = nearestMosques.filter((m) => !m.womenPrayer);
 
   return NextResponse.json({
-    mosques: allMosques,
+    mosques: nearestMosques,
     regularMosques,
     womenMosques,
     sourceAvailable: overpassRes.ok || nominatimItems.length > 0 || womenDirectory.length > 0,
