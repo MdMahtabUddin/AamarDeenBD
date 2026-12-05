@@ -7,10 +7,10 @@ import { useApp } from "@/components/providers/AppProvider";
 import { VERIFIED_HADITHS } from "@/lib/services/hadith";
 
 const CARDS = [
-  { href: "/mosques", icon: MapPin, bn: "নিকটস্থ মসজিদ", en: "Nearby Mosques", subBn: "GPS দিয়ে সবচেয়ে কাছের মসজিদ", subEn: "Closest mosque by GPS", cls: "from-emerald-600 to-teal-500" },
-  { href: "/qibla", icon: Compass, bn: "কিবলা কম্পাস", en: "Qibla Compass", subBn: "সঠিক কিবলার দিক খুঁজুন", subEn: "Find the exact Qibla direction", cls: "from-amber-500 to-orange-500" },
-  { href: "/zakat-calculator", icon: Calculator, bn: "যাকাত ক্যালকুলেটর", en: "Zakat Calculator", subBn: "সহজে যাকাত হিসাব করুন", subEn: "Calculate Zakat easily", cls: "from-sky-600 to-blue-500" },
-  { href: "/ask-ai", icon: Sparkles, bn: "আমার দ্বীন AI", en: "Ask AmarDeen AI", subBn: "ইসলামিক প্রশ্নের উত্তর পান", subEn: "Answers to Islamic questions", cls: "from-violet-600 to-fuchsia-500" },
+  { href: "/mosques", icon: MapPin, bn: "নিকটস্থ মসজিদ", en: "Nearby Mosques", subBn: "GPS দিয়ে সবচেয়ে কাছের মসজিদ", subEn: "Closest mosque by GPS", cls: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300" },
+  { href: "/qibla", icon: Compass, bn: "কিবলা কম্পাস", en: "Qibla Compass", subBn: "সঠিক কিবলার দিক খুঁজুন", subEn: "Find the exact Qibla direction", cls: "bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300" },
+  { href: "/zakat-calculator", icon: Calculator, bn: "যাকাত ক্যালকুলেটর", en: "Zakat Calculator", subBn: "সহজে যাকাত হিসাব করুন", subEn: "Calculate Zakat easily", cls: "bg-sky-50 text-sky-700 dark:bg-sky-950/50 dark:text-sky-300" },
+  { href: "/ask-ai", icon: Sparkles, bn: "আমার দ্বীন AI", en: "Ask AmarDeen AI", subBn: "ইসলামিক প্রশ্নের উত্তর পান", subEn: "Answers to Islamic questions", cls: "bg-violet-50 text-violet-700 dark:bg-violet-950/50 dark:text-violet-300" },
 ];
 
 export function ModernHub() {
@@ -68,18 +68,17 @@ export function ModernHub() {
           <Link
             key={c.href}
             href={c.href}
-            className={`group relative overflow-hidden rounded-3xl bg-gradient-to-br ${c.cls} text-white p-4 sm:p-5 shadow-md transition-all hover:-translate-y-1 hover:shadow-xl`}
+            className="group rounded-3xl bg-white dark:bg-[#0d1c16] border border-emerald-900/10 dark:border-emerald-400/15 p-4 sm:p-5 shadow-xs transition-all hover:-translate-y-0.5 hover:shadow-md hover:border-emerald-600/30"
           >
-            <div className="absolute -right-6 -top-6 h-20 w-20 rounded-full bg-white/15 blur-xl transition-transform group-hover:scale-150" />
             <div className="relative space-y-2">
-              <span className="inline-grid h-10 w-10 place-items-center rounded-2xl bg-white/20 ring-1 ring-white/30 backdrop-blur">
+              <span className={`inline-grid h-10 w-10 place-items-center rounded-2xl ${c.cls}`}>
                 <c.icon className="h-5 w-5" />
               </span>
-              <div className="font-bold text-sm sm:text-base flex items-center gap-1">
+              <div className="font-bold text-sm sm:text-base text-emerald-950 dark:text-emerald-50 flex items-center gap-1">
                 {lang === "bn" ? c.bn : c.en}
                 <ArrowUpRight className="h-3.5 w-3.5 opacity-70 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </div>
-              <div className="text-[11px] sm:text-xs text-white/85">{lang === "bn" ? c.subBn : c.subEn}</div>
+              <div className="text-[11px] sm:text-xs text-slate-500 dark:text-emerald-100/65">{lang === "bn" ? c.subBn : c.subEn}</div>
             </div>
           </Link>
         ))}
