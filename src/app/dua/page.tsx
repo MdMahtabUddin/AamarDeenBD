@@ -1,16 +1,41 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { Search } from "lucide-react";
 import { useApp } from "@/components/providers/AppProvider";
 import { DUA_CATEGORIES, VERIFIED_DUAS } from "@/lib/services/dua";
 import { DuaCard } from "@/components/dua/DuaCard";
+import { DuaItem } from "@/lib/types";
 
 export default function DuaPage() {
   const { lang, t } = useApp();
   const [query, setQuery] = useState("");
   const [selectedSlug, setSelectedSlug] = useState<string>("all");
+  const [hisnCategories, setHisnCategories] = useState<Array<{ id: number; title: string }>>([]);
+  const [hisnCategory, setHisnCategory] = useState<number | null>(null);
+  const [hisnDuas, setHisnDuas] = useState<DuaItem[]>([]);
+  const [hisnLoading, setHisnLoading] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/dua")
+      .then((r) => r.json())
+      .then((d) => setHisnCategories(d.categories || []))
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    if (hisnCategory === null) return;
+    let active = true;
+    fetch(`/api/dua?category=${hisnCategory}`)
+      .then((r) => r.json())
+      .then((d) => active && setHisnDuas(d.duas || []))
+      .catch(() => active && setHisnDuas([]))
+      .finally(() => active && setHisnLoading(false));
+    return () => {
+      active = false;
+    };
+  }, [hisnCategory]);
 
   const q = query.trim().toLowerCase();
   const filtered = VERIFIED_DUAS.filter((d) => {
@@ -74,6 +99,41 @@ export default function DuaPage() {
           </Link>
         ))}
       </div>
+
+      {/* Full Hisnul Muslim duas from open API (same design) */}
+      {hisnCategories.length > 0 && (
+        <div className="space-y-3">
+          <h2 className="font-bold text-base text-emerald-950 dark:text-emerald-50">
+            {lang === "bn" ? "হিসনুল মুসলিম — সব দোয়া" : "Hisnul Muslim — All Duas"}
+          </h2>
+          <div className="flex flex-wrap gap-2">
+            {hisnCategories.map((cat) => (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => { setHisnLoading(true); setHisnCategory(cat.id); }}
+                className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
+                  hisnCategory === cat.id
+                    ? "bg-emerald-700 text-white"
+                    : "bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-900/10 dark:border-emerald-400/15 text-emerald-800 dark:text-emerald-300"
+                }`}
+              >
+                {cat.title}
+              </button>
+            ))}
+          </div>
+          {hisnLoading && (
+            <p className="text-xs text-slate-500">{lang === "bn" ? "লোড হচ্ছে..." : "Loading..."}</p>
+          )}
+          {hisnCategory !== null && !hisnLoading && (
+            <div className="grid grid-cols-1 gap-4">
+              {hisnDuas.map((dua) => (
+                <DuaCard key={dua.id} dua={dua} />
+              ))}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Dua List */}
       <div className="grid grid-cols-1 gap-4">
