@@ -16,7 +16,7 @@ function haversineKm(lat1: number, lon1: number, lat2: number, lon2: number): nu
 
 /**
  * Real, well-known mosques in Bangladesh recognized for having separate women's prayer areas.
- * Exact Jummah timings and gate entry rules should be confirmed locally.
+ * Exact Jummah timings and entry gates should be confirmed locally.
  */
 const VERIFIED_WOMEN_FRIENDLY_MOSQUES: Array<{
   id: string;
@@ -128,33 +128,151 @@ const VERIFIED_WOMEN_FRIENDLY_MOSQUES: Array<{
   },
 ];
 
-async function queryOverpass(lat: number, lng: number) {
-  const query = `[out:json][timeout:10];(node["amenity"="place_of_worship"]["religion"="muslim"](around:4500,${lat},${lng});way["amenity"="place_of_worship"]["religion"="muslim"](around:4500,${lat},${lng}););out center 25;`;
+async function queryNominatim(lat: number, lng: number): Promise<MosqueItem[]> {
+  const delta = 0.055; // ~5.5 km bounding box
+  const viewbox = `${lng - delta},${lat + delta},${lng + delta},${lat - delta}`;
+  const terms = ["মসজিদ", "masjid", "mosque"];
+  const headers = {
+    Accept: "application/json",
+    "User-Agent": "AmarDeenApp/1.0 (https://amardeen.com)",
+  };
+
+  const results = await Promise.allSettled(
+    terms.map(async (term) => {
+      const controller = new AbortController();
+      const t = setTimeout(() => controller.abort(), 5000);
+      try {
+        const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(
+          term
+        )}&format=jsonv2&limit=25&bounded=1&viewbox=${viewbox}`;
+        const res = await fetch(url, { headers, signal: controller.signal });
+        if (!res.ok) return [];
+        return (await res.json()) as Array<{
+          place_id: number;
+          lat: string;
+          lon: string;
+          name?: string;
+          display_name?: string;
+          category?: string;
+          type?: string;
+        }>;
+      } finally {
+        clearTimeout(t);
+      }
+    })
+  );
+
+  const items: MosqueItem[] = [];
+  for (const r of results) {
+    if (r.status !== "fulfilled") continue;
+    for (const el of r.value) {
+      // Strictly keep real places of worship / mosques, skip roads or residential blocks
+      const isPlaceOfWorship =
+        el.category === "amenity" ||
+        el.type === "place_of_worship" ||
+        el.type === "mosque";
+      if (!isPlaceOfWorship) continue;
+
+      const mLat = Number(el.lat);
+      const mLng = Number(el.lon);
+      if (Number.isNaN(mLat) || Number.isNaN(mLng)) continue;
+
+      items.push({
+        id: `nom-${el.place_id}`,
+        name: el.name || "Masjid",
+        distanceKm: haversineKm(lat, lng, mLat, mLng),
+        address:
+          el.display_name
+            ?.split(",")
+            .slice(1, 4)
+            .map((s) => s.trim())
+            .join(", ") || `${mLat.toFixed(4)}, ${mLng.toFixed(4)}`,
+        lat: mLat,
+        lng: mLng,
+        womenPrayer: false,
+        source: "openstreetmap",
+      });
+    }
+  }
+  return items;
+}
+
+async function queryOverpassBbox(lat: number, lng: number): Promise<{ items: MosqueItem[]; ok: boolean }> {
+  const delta = 0.035;
+  const bbox = `${lat - delta},${lng - delta},${lat + delta},${lng + delta}`;
+  const query = `[out:json][timeout:8];(nwr["amenity"="place_of_worship"]["religion"="muslim"](${bbox});nwr["building"="mosque"](${bbox}););out center 40;`;
   const endpoints = [
     "https://overpass-api.de/api/interpreter",
     "https://overpass.kumi.systems/api/interpreter",
   ];
+  const headers = {
+    "Content-Type": "application/x-www-form-urlencoded",
+    Accept: "application/json",
+    "User-Agent": "AmarDeenApp/1.0 (https://amardeen.com)",
+  };
 
   for (const url of endpoints) {
     try {
       const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 6500);
+      const timeout = setTimeout(() => controller.abort(), 5000);
       const res = await fetch(url, {
         method: "POST",
         body: `data=${encodeURIComponent(query)}`,
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        headers,
         signal: controller.signal,
       });
       clearTimeout(timeout);
       if (res.ok) {
         const data = await res.json();
-        return { elements: Array.isArray(data.elements) ? data.elements : [], ok: true };
+        const elements = Array.isArray(data.elements) ? data.elements : [];
+        const items: MosqueItem[] = elements
+          .map(
+            (el: {
+              id: number;
+              lat?: number;
+              lon?: number;
+              center?: { lat: number; lon: number };
+              tags?: Record<string, string>;
+            }) => {
+              const mLat = el.lat ?? el.center?.lat;
+              const mLng = el.lon ?? el.center?.lon;
+              if (typeof mLat !== "number" || typeof mLng !== "number") return null;
+              const tags = el.tags ?? {};
+              const name = tags["name:bn"] || tags["name"] || tags["name:en"] || "Masjid";
+              const address = [tags["addr:street"], tags["addr:suburb"], tags["addr:city"]]
+                .filter(Boolean)
+                .join(", ");
+              const hasWomenTag =
+                tags["female"] === "yes" ||
+                tags["women"] === "yes" ||
+                tags["female:prayer"] === "yes";
+
+              return {
+                id: `osm-${el.id}`,
+                name,
+                distanceKm: haversineKm(lat, lng, mLat, mLng),
+                address: address || `${mLat.toFixed(4)}, ${mLng.toFixed(4)}`,
+                lat: mLat,
+                lng: mLng,
+                womenPrayer: hasWomenTag,
+                womenNoteBn: hasWomenTag
+                  ? "OpenStreetMap তথ্য অনুযায়ী মহিলাদের নামাজের ব্যবস্থা রয়েছে।"
+                  : undefined,
+                womenNoteEn: hasWomenTag
+                  ? "Tagged on OpenStreetMap with women's prayer access."
+                  : undefined,
+                source: "openstreetmap" as const,
+              };
+            }
+          )
+          .filter(Boolean) as MosqueItem[];
+        return { items, ok: true };
       }
     } catch {
       // Try next mirror
     }
   }
-  return { elements: [], ok: false };
+  return { items: [], ok: false };
 }
 
 export async function GET(req: NextRequest) {
@@ -165,51 +283,11 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "Valid lat and lng are required" }, { status: 400 });
   }
 
-  const { elements, ok } = await queryOverpass(lat, lng);
+  const [nominatimItems, overpassRes] = await Promise.all([
+    queryNominatim(lat, lng),
+    queryOverpassBbox(lat, lng),
+  ]);
 
-  const osmMosques: MosqueItem[] = elements
-    .map(
-      (el: {
-        id: number;
-        lat?: number;
-        lon?: number;
-        center?: { lat: number; lon: number };
-        tags?: Record<string, string>;
-      }) => {
-        const mLat = el.lat ?? el.center?.lat;
-        const mLng = el.lon ?? el.center?.lon;
-        if (typeof mLat !== "number" || typeof mLng !== "number") return null;
-        const tags = el.tags ?? {};
-        const name = tags["name:bn"] || tags["name"] || tags["name:en"] || "Masjid";
-        const address = [tags["addr:street"], tags["addr:suburb"], tags["addr:city"]]
-          .filter(Boolean)
-          .join(", ");
-        const hasWomenTag =
-          tags["female"] === "yes" ||
-          tags["women"] === "yes" ||
-          tags["female:prayer"] === "yes";
-
-        return {
-          id: `osm-${el.id}`,
-          name,
-          distanceKm: haversineKm(lat, lng, mLat, mLng),
-          address: address || `${mLat.toFixed(4)}, ${mLng.toFixed(4)}`,
-          lat: mLat,
-          lng: mLng,
-          womenPrayer: hasWomenTag,
-          womenNoteBn: hasWomenTag
-            ? "OpenStreetMap তথ্য অনুযায়ী মহিলাদের নামাজের ব্যবস্থা রয়েছে।"
-            : undefined,
-          womenNoteEn: hasWomenTag
-            ? "Tagged on OpenStreetMap with women's prayer access."
-            : undefined,
-          source: "openstreetmap" as const,
-        };
-      }
-    )
-    .filter(Boolean) as MosqueItem[];
-
-  // Include verified women-friendly mosques sorted by distance (within 30km, or top nearest if in Bangladesh)
   const womenDirectory: MosqueItem[] = VERIFIED_WOMEN_FRIENDLY_MOSQUES.map((m) => ({
     id: m.id,
     name: m.name,
@@ -223,19 +301,26 @@ export async function GET(req: NextRequest) {
     source: "verified-directory" as const,
   })).filter((m) => m.distanceKm <= 50);
 
-  // Merge without close coordinate duplicates
-  const combined: MosqueItem[] = [...womenDirectory];
-  for (const osm of osmMosques) {
-    const duplicate = combined.some(
-      (existing) => haversineKm(existing.lat, existing.lng, osm.lat, osm.lng) < 0.15
+  // Merge all nearby mosques without near-coordinate duplicates
+  const allMosques: MosqueItem[] = [...womenDirectory];
+  for (const candidate of [...overpassRes.items, ...nominatimItems]) {
+    const duplicate = allMosques.some(
+      (existing) => haversineKm(existing.lat, existing.lng, candidate.lat, candidate.lng) < 0.08
     );
-    if (!duplicate) combined.push(osm);
+    if (!duplicate) {
+      allMosques.push(candidate);
+    }
   }
 
-  combined.sort((a, b) => a.distanceKm - b.distanceKm);
+  allMosques.sort((a, b) => a.distanceKm - b.distanceKm);
+
+  const womenMosques = allMosques.filter((m) => m.womenPrayer);
+  const regularMosques = allMosques.filter((m) => !m.womenPrayer);
 
   return NextResponse.json({
-    mosques: combined,
-    sourceAvailable: ok || womenDirectory.length > 0,
+    mosques: allMosques,
+    regularMosques,
+    womenMosques,
+    sourceAvailable: overpassRes.ok || nominatimItems.length > 0 || womenDirectory.length > 0,
   });
 }
