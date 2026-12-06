@@ -1,5 +1,5 @@
-const CACHE_NAME = "amardeen-v2";
-const OFFLINE_FALLBACKS = ["/prayer-times", "/quran", "/dua", "/dhikr", "/qibla", "/zakat-calculator"];
+const CACHE_NAME = "amardeen-v3";
+const OFFLINE_FALLBACKS = ["/", "/prayer-times", "/quran", "/dua", "/dhikr", "/qibla", "/zakat-calculator"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -25,16 +25,45 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Always use Network-First for pages, APIs, and dynamic assets so new updates show immediately
+  // API responses are always live, never served from cache.
+  if (url.pathname.startsWith("/api/")) return;
+
+  // Immutable build assets (hashed JS/CSS/fonts/images) — cache-first.
+  // These never change under the same URL, so repeat visits skip the network.
+  if (
+    url.pathname.startsWith("/_next/static/") ||
+    /\.(?:woff2?|css|js|png|jpg|jpeg|svg|webp|ico)$/.test(url.pathname)
+  ) {
+    event.respondWith(
+      caches.match(event.request).then(
+        (cached) =>
+          cached ||
+          fetch(event.request).then((res) => {
+            if (res.ok) {
+              const clone = res.clone();
+              caches.open(CACHE_NAME).then((c) => c.put(event.request, clone));
+            }
+            return res;
+          })
+      )
+    );
+    return;
+  }
+
+  // Pages — stale-while-revalidate: show the cached page instantly,
+  // then refresh it in the background so the next visit is up to date.
   event.respondWith(
-    fetch(event.request)
-      .then((res) => {
-        if (res.ok && !url.pathname.startsWith("/api/")) {
-          const clone = res.clone();
-          caches.open(CACHE_NAME).then((c) => c.put(event.request, clone));
-        }
-        return res;
-      })
-      .catch(() => caches.match(event.request))
+    caches.match(event.request).then((cached) => {
+      const network = fetch(event.request)
+        .then((res) => {
+          if (res.ok) {
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(event.request, clone));
+          }
+          return res;
+        })
+        .catch(() => cached);
+      return cached || network;
+    })
   );
 });

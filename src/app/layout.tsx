@@ -12,6 +12,7 @@ const sans = Plus_Jakarta_Sans({
   subsets: ["latin"],
   variable: "--font-sans",
   display: "swap",
+  preload: false,
 });
 
 const bengali = Hind_Siliguri({
@@ -22,10 +23,11 @@ const bengali = Hind_Siliguri({
 });
 
 const arabic = Scheherazade_New({
-  subsets: ["arabic", "latin"],
+  subsets: ["arabic"],
   weight: ["400", "700"],
   variable: "--font-arabic",
   display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -79,6 +81,11 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${sans.variable} ${bengali.variable} ${arabic.variable} h-full antialiased`}
     >
+      <head>
+        <link rel="preconnect" href="https://api.alquran.cloud" />
+        <link rel="preconnect" href="https://cdn.islamic.network" />
+        <link rel="dns-prefetch" href="https://www.hisnmuslim.com" />
+      </head>
       <body className="min-h-full flex flex-col islamic-pattern-subtle">
         <AppProvider>
           <Navbar />

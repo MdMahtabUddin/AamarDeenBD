@@ -10,15 +10,30 @@ import {
   ArrowRight,
   Mic,
 } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useApp } from "@/components/providers/AppProvider";
 import { PrayerCard } from "@/components/prayer/PrayerCard";
 import { ShareButtons } from "@/components/common/ShareButtons";
-import { ShareImageButton } from "@/components/common/ShareImageButton";
 import { RamadanCountdown } from "@/components/home/RamadanCountdown";
-import { KhatmTracker } from "@/components/home/KhatmTracker";
-import { IslamicEvents } from "@/components/home/IslamicEvents";
-import { ModernHub } from "@/components/home/ModernHub";
-import { MoreFeatures } from "@/components/home/MoreFeatures";
+
+// Below-the-fold sections are split into separate chunks so the first
+// screen (announcement bar + prayer card) loads and hydrates faster,
+// especially on slow mobile data.
+const ShareImageButton = dynamic(
+  () => import("@/components/common/ShareImageButton").then((m) => m.ShareImageButton)
+);
+const KhatmTracker = dynamic(
+  () => import("@/components/home/KhatmTracker").then((m) => m.KhatmTracker)
+);
+const IslamicEvents = dynamic(
+  () => import("@/components/home/IslamicEvents").then((m) => m.IslamicEvents)
+);
+const ModernHub = dynamic(
+  () => import("@/components/home/ModernHub").then((m) => m.ModernHub)
+);
+const MoreFeatures = dynamic(
+  () => import("@/components/home/MoreFeatures").then((m) => m.MoreFeatures)
+);
 import { getDailyAyah } from "@/lib/services/quran";
 import { getDailyDua } from "@/lib/services/dua";
 import { arabicToBanglaPronunciation } from "@/lib/utils/arabicToBangla";
