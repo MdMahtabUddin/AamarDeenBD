@@ -624,8 +624,8 @@ export function QuranReader({
         <span>
           🎙️{" "}
           {lang === "bn"
-            ? "প্রতিটি আয়াতে 'ভয়েস যাচাই' বাটনে ক্লিক করে আরবিতে পড়ুন — শুদ্ধ হলে Pass অথবা আবার চেষ্টা করার নির্দেশনা পাবেন।"
-            : "Tap 'Recite' on any Ayah to recite aloud — accurate recitation passes automatically with word-by-word feedback."}
+            ? "প্রতিটি আয়াতে 'উচ্চারণ যাচাই' বাটনে ক্লিক করে আরবিতে পড়ুন — আপনার উচ্চারণ ও মাখরাজ যাচাই করে Pass বা সংশোধনের পরামর্শ দেওয়া হবে।"
+            : "Tap 'Check Pronunciation' on any Ayah to recite aloud — get word-by-word accuracy and Makhraj pronunciation tips."}
         </span>
         <span className="opacity-75">
           {lang === "bn"
@@ -728,8 +728,8 @@ export function QuranReader({
                             ? "থামান ও যাচাই করুন"
                             : "Stop & Verify"
                           : lang === "bn"
-                          ? "ভয়েস যাচাই"
-                          : "Recite"}
+                          ? "উচ্চারণ যাচাই"
+                          : "Check Pronunciation"}
                       </span>
                     </button>
 
@@ -866,27 +866,27 @@ export function QuranReader({
                       <span className="flex items-center gap-1.5">
                         <span className="w-2 h-2 rounded-full bg-red-600 animate-ping" />
                         {lang === "bn"
-                          ? "শুনছি... স্পষ্টভাবে আরবিতে পড়ুন (পড়া শেষে ২ সেকেন্ড থামুন বা বাটনে চাপুন)"
-                          : "Listening... Recite clearly in Arabic"}
+                          ? "আপনার উচ্চারণ শুনছি... স্পষ্টভাবে আরবিতে পড়ুন (পড়া শেষে ২ সেকেন্ড থামুন বা বাটনে চাপুন)"
+                          : "Listening to your pronunciation... Recite clearly in Arabic"}
                       </span>
                       <button
                         type="button"
                         onClick={() => recognitionRef.current?.stop()}
                         className="px-2.5 py-1 rounded-lg bg-red-600 text-white text-[11px]"
                       >
-                        {lang === "bn" ? "যাচাই করুন" : "Verify Now"}
+                        {lang === "bn" ? "উচ্চারণ যাচাই করুন" : "Verify Now"}
                       </button>
                     </div>
                     <div className="font-arabic text-xl text-right text-emerald-950 dark:text-emerald-100 min-h-[28px]" dir="rtl">
-                      {liveTranscript || (lang === "bn" ? "..." : "...")}
+                      {liveTranscript || "..."}
                     </div>
                   </div>
                 )}
 
-                {/* Voice Recitation Feedback */}
+                {/* Pronunciation Verification Feedback */}
                 {!isListening && voiceRes && (
                   <div
-                    className={`p-4 rounded-2xl border space-y-2.5 animate-fade-up ${
+                    className={`p-4 rounded-2xl border space-y-3 animate-fade-up ${
                       voiceRes.passed
                         ? "bg-emerald-500/10 border-emerald-500/30"
                         : "bg-amber-500/10 border-amber-500/30"
@@ -900,7 +900,7 @@ export function QuranReader({
                             <span className="text-emerald-800 dark:text-emerald-300">
                               {lang === "bn"
                                 ? `মাশাআল্লাহ! উচ্চারণ শুদ্ধ হয়েছে — Pass (${voiceRes.score}%)`
-                                : `MashaAllah! Passed (${voiceRes.score}% match)`}
+                                : `MashaAllah! Pronunciation Passed (${voiceRes.score}%)`}
                             </span>
                           </>
                         ) : (
@@ -908,20 +908,29 @@ export function QuranReader({
                             <RotateCcw className="w-4 h-4 text-amber-600 dark:text-amber-400" />
                             <span className="text-amber-800 dark:text-amber-300">
                               {lang === "bn"
-                                ? `সম্পূর্ণ মেলেনি — আবার চেষ্টা করুন (${voiceRes.score}%)`
-                                : `Not quite — Please try again (${voiceRes.score}% match)`}
+                                ? `উচ্চারণ পুরোপুরি শুদ্ধ হয়নি — আবার চেষ্টা করুন (${voiceRes.score}%)`
+                                : `Pronunciation needs improvement — Try again (${voiceRes.score}%)`}
                             </span>
                           </>
                         )}
                       </div>
 
                       <div className="flex items-center gap-1.5">
+                        {!voiceRes.passed && (
+                          <button
+                            type="button"
+                            onClick={() => handlePlayToggle(ayah)}
+                            className="px-2.5 py-1 rounded-lg bg-emerald-700 text-white text-xs font-semibold"
+                          >
+                            {lang === "bn" ? "আগে শুনুন" : "Listen First"}
+                          </button>
+                        )}
                         <button
                           type="button"
                           onClick={() => startVoiceCheck(ayah)}
                           className="px-3 py-1 rounded-lg bg-amber-500 text-emerald-950 text-xs font-bold"
                         >
-                          {lang === "bn" ? "আবার চেষ্টা করুন" : "Try Again"}
+                          {lang === "bn" ? "আবার যাচাই করুন" : "Try Again"}
                         </button>
                         <button
                           type="button"
@@ -940,29 +949,73 @@ export function QuranReader({
                       </div>
                     </div>
 
+                    {/* Spoken vs Target Pronunciation Comparison */}
                     {voiceRes.spokenRaw && (
-                      <div className="text-xs text-slate-600 dark:text-emerald-100/75 flex items-center justify-between gap-2 bg-white/60 dark:bg-black/20 px-3 py-1.5 rounded-xl">
-                        <span>{lang === "bn" ? "আপনার উচ্চারিত:" : "Heard:"}</span>
-                        <span className="font-arabic text-base" dir="rtl">
-                          {voiceRes.spokenRaw}
-                        </span>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs bg-white/70 dark:bg-black/25 p-3 rounded-xl">
+                        <div>
+                          <div className="font-bold text-slate-500 dark:text-emerald-100/60 mb-0.5">
+                            {lang === "bn" ? "আপনার উচ্চারিত (শোনা গেছে):" : "Your Pronunciation:"}
+                          </div>
+                          <div className="font-arabic text-base text-right" dir="rtl">
+                            {voiceRes.spokenRaw}
+                          </div>
+                          {voiceRes.spokenBanglaPron && (
+                            <div className="text-emerald-800 dark:text-emerald-300 font-medium mt-0.5">
+                              {voiceRes.spokenBanglaPron}
+                            </div>
+                          )}
+                        </div>
+                        <div>
+                          <div className="font-bold text-slate-500 dark:text-emerald-100/60 mb-0.5">
+                            {lang === "bn" ? "সঠিক উচ্চারণ (লক্ষ্য):" : "Target Pronunciation:"}
+                          </div>
+                          <div className="text-emerald-900 dark:text-emerald-200 font-medium">
+                            {banglaPron}
+                          </div>
+                        </div>
                       </div>
                     )}
 
+                    {/* Word-by-word pronunciation status */}
                     <div className="flex flex-wrap gap-1.5 justify-end font-arabic text-lg" dir="rtl">
                       {voiceRes.wordResults.map((wr, idx) => (
                         <span
                           key={idx}
                           className={`px-2 py-0.5 rounded-lg ${
-                            wr.matched
+                            wr.exact
                               ? "bg-emerald-600/15 text-emerald-900 dark:text-emerald-200"
+                              : wr.matched
+                              ? "bg-amber-500/20 text-amber-900 dark:text-amber-200"
                               : "bg-red-500/15 text-red-700 dark:text-red-300"
                           }`}
+                          title={
+                            wr.exact
+                              ? "Exact pronunciation"
+                              : wr.matched
+                              ? "Close — refine Makhraj"
+                              : "Needs correction"
+                          }
                         >
                           {wr.word}
                         </span>
                       ))}
                     </div>
+
+                    {/* Specific Makhraj Tips */}
+                    {(lang === "bn" ? voiceRes.makhrajTipsBn : voiceRes.makhrajTipsEn).length > 0 && (
+                      <div className="p-3 rounded-xl bg-amber-500/15 border border-amber-500/25 text-xs space-y-1">
+                        <div className="font-bold text-amber-900 dark:text-amber-200">
+                          {lang === "bn" ? "মাখরাজ ও উচ্চারণ পরামর্শ:" : "Makhraj Pronunciation Tips:"}
+                        </div>
+                        <ul className="space-y-0.5 text-amber-950 dark:text-amber-100">
+                          {(lang === "bn" ? voiceRes.makhrajTipsBn : voiceRes.makhrajTipsEn).map(
+                            (tip) => (
+                              <li key={tip}>• {tip}</li>
+                            )
+                          )}
+                        </ul>
+                      </div>
+                    )}
                   </div>
                 )}
 
