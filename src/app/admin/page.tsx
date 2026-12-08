@@ -19,6 +19,9 @@ import {
   Activity,
   Lock,
   Sparkles,
+  Globe,
+  MonitorSmartphone,
+  Search,
 } from "lucide-react";
 import { useApp } from "@/components/providers/AppProvider";
 
@@ -26,6 +29,9 @@ interface AdminOverview {
   stats: {
     totalUsers: number;
     dailyActiveUsers: number;
+    todayVisitors: number;
+    todayPageViews: number;
+    totalUniqueVisitors: number;
     totalSurahs: number;
     totalDuas: number;
     totalHadiths: number;
@@ -35,6 +41,20 @@ interface AdminOverview {
     activeAnnouncements: number;
   };
   popularFeatures: { name: string; nameBn: string; pct: number }[];
+  dailyTrend: { date_key: string; uniqueVisitors: number; pageViews: number }[];
+  topPages: { path: string; views: number; uniqueVisitors: number }[];
+  recentVisits: {
+    id: number;
+    visitor_id: string;
+    ip: string;
+    device: string;
+    os: string;
+    browser: string;
+    location: string;
+    path: string;
+    date_key: string;
+    visited_at: string;
+  }[];
   announcements: {
     id: number;
     title_bn: string;
@@ -61,7 +81,7 @@ interface AdminOverview {
   }[];
 }
 
-type AdminTab = "overview" | "announcements" | "reports" | "content" | "users";
+type AdminTab = "overview" | "visitors" | "announcements" | "reports" | "content" | "users";
 
 export default function AdminPage() {
   const { user, lang } = useApp();
@@ -71,6 +91,7 @@ export default function AdminPage() {
   const [refreshing, setRefreshing] = useState(false);
   const [tab, setTab] = useState<AdminTab>("overview");
   const [reportFilter, setReportFilter] = useState<"all" | "open" | "resolved">("all");
+  const [visitorQuery, setVisitorQuery] = useState("");
 
   const [titleBn, setTitleBn] = useState("");
   const [titleEn, setTitleEn] = useState("");
@@ -222,6 +243,13 @@ export default function AdminPage() {
 
   const navItems: { id: AdminTab; labelEn: string; labelBn: string; icon: typeof LayoutDashboard; badge?: number }[] = [
     { id: "overview", labelEn: "Overview", labelBn: "ওভারভিউ", icon: LayoutDashboard },
+    {
+      id: "visitors",
+      labelEn: "Visitors & Traffic",
+      labelBn: "ভিজিটর ও ট্র্যাফিক",
+      icon: Globe,
+      badge: data.stats.todayVisitors,
+    },
     {
       id: "announcements",
       labelEn: "Announcements",
@@ -380,14 +408,16 @@ export default function AdminPage() {
 
                 <div className="rounded-2xl bg-white dark:bg-[#0d1c16] border border-emerald-900/10 dark:border-emerald-400/15 p-5 space-y-2 shadow-2xs">
                   <div className="flex items-center justify-between text-xs text-slate-500">
-                    <span>{lang === "bn" ? "সক্রিয় সেশন" : "Active Sessions"}</span>
+                    <span>{lang === "bn" ? "আজকের ভিজিটর" : "Today's Visitors"}</span>
                     <Activity className="w-4 h-4 text-blue-600" />
                   </div>
                   <div className="text-3xl font-bold tabular-nums tracking-tight">
-                    {data.stats.dailyActiveUsers}
+                    {data.stats.todayVisitors}
                   </div>
                   <div className="text-[11px] text-slate-500">
-                    {lang === "bn" ? "দৈনিক সক্রিয়" : "Daily active users"}
+                    {lang === "bn"
+                      ? `আজকের পেজ ভিউ: ${data.stats.todayPageViews}`
+                      : `${data.stats.todayPageViews} page views today`}
                   </div>
                 </div>
 
@@ -492,6 +522,185 @@ export default function AdminPage() {
                     </div>
                   )}
                 </div>
+              </div>
+            </div>
+          )}
+
+          {/* VISITORS & TRAFFIC TAB */}
+          {tab === "visitors" && (
+            <div className="space-y-6">
+              {/* Visitor Summary Cards */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div className="rounded-2xl bg-white dark:bg-[#0d1c16] border border-emerald-900/10 dark:border-emerald-400/15 p-5 space-y-1">
+                  <div className="text-xs text-slate-500">
+                    {lang === "bn" ? "আজকের ইউনিক ভিজিটর" : "Today's Unique Visitors"}
+                  </div>
+                  <div className="text-3xl font-bold tabular-nums text-emerald-700 dark:text-emerald-400">
+                    {data.stats.todayVisitors}
+                  </div>
+                </div>
+                <div className="rounded-2xl bg-white dark:bg-[#0d1c16] border border-emerald-900/10 dark:border-emerald-400/15 p-5 space-y-1">
+                  <div className="text-xs text-slate-500">
+                    {lang === "bn" ? "আজকের মোট পেজ ভিজিট" : "Today's Page Views"}
+                  </div>
+                  <div className="text-3xl font-bold tabular-nums">
+                    {data.stats.todayPageViews}
+                  </div>
+                </div>
+                <div className="rounded-2xl bg-white dark:bg-[#0d1c16] border border-emerald-900/10 dark:border-emerald-400/15 p-5 space-y-1">
+                  <div className="text-xs text-slate-500">
+                    {lang === "bn" ? "সর্বমোট ইউনিক ভিজিটর" : "All-Time Unique Visitors"}
+                  </div>
+                  <div className="text-3xl font-bold tabular-nums text-amber-600">
+                    {data.stats.totalUniqueVisitors}
+                  </div>
+                </div>
+              </div>
+
+              {/* Daily Trend + Top Visited Pages */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="rounded-3xl bg-white dark:bg-[#0d1c16] border border-emerald-900/10 dark:border-emerald-400/15 p-6 space-y-4 shadow-xs">
+                  <h2 className="font-bold text-base">
+                    {lang === "bn" ? "দৈনিক ভিজিটর হিসাব (প্রতিদিন)" : "Daily Visitor Count"}
+                  </h2>
+                  {data.dailyTrend.length === 0 ? (
+                    <p className="text-xs text-slate-500">
+                      {lang === "bn" ? "এখনো ভিজিটর ডেটা রেকর্ড হয়নি।" : "No daily data recorded yet."}
+                    </p>
+                  ) : (
+                    <div className="space-y-2.5 max-h-64 overflow-y-auto">
+                      {data.dailyTrend.map((d) => (
+                        <div
+                          key={d.date_key}
+                          className="flex items-center justify-between text-xs p-2.5 rounded-xl bg-emerald-50/40 dark:bg-emerald-950/30 border border-emerald-900/5"
+                        >
+                          <span className="font-semibold tabular-nums">{d.date_key}</span>
+                          <div className="flex items-center gap-3 tabular-nums">
+                            <span className="font-bold text-emerald-700 dark:text-emerald-300">
+                              {d.uniqueVisitors} {lang === "bn" ? "জন" : "visitors"}
+                            </span>
+                            <span className="text-slate-500">
+                              {d.pageViews} {lang === "bn" ? "ভিউ" : "views"}
+                            </span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div className="rounded-3xl bg-white dark:bg-[#0d1c16] border border-emerald-900/10 dark:border-emerald-400/15 p-6 space-y-4 shadow-xs">
+                  <h2 className="font-bold text-base">
+                    {lang === "bn" ? "কোন পেজ কতবার ভিজিট হয়েছে" : "Most Visited Pages"}
+                  </h2>
+                  {data.topPages.length === 0 ? (
+                    <p className="text-xs text-slate-500">
+                      {lang === "bn" ? "এখনো পেজ ভিজিট ডেটা নেই।" : "No page visits recorded yet."}
+                    </p>
+                  ) : (
+                    <div className="space-y-2.5 max-h-64 overflow-y-auto">
+                      {data.topPages.map((p) => (
+                        <div
+                          key={p.path}
+                          className="flex items-center justify-between text-xs p-2.5 rounded-xl bg-emerald-50/40 dark:bg-emerald-950/30 border border-emerald-900/5"
+                        >
+                          <span className="font-mono font-semibold truncate mr-2">{p.path}</span>
+                          <div className="flex items-center gap-3 tabular-nums shrink-0">
+                            <span className="font-bold text-emerald-700 dark:text-emerald-300">
+                              {p.views} {lang === "bn" ? "বার" : "views"}
+                            </span>
+                            <span className="text-slate-500">
+                              ({p.uniqueVisitors} {lang === "bn" ? "জন" : "uniq"})
+                            </span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Detailed IP / Device / Location / Page Visited Table */}
+              <div className="rounded-3xl bg-white dark:bg-[#0d1c16] border border-emerald-900/10 dark:border-emerald-400/15 p-6 space-y-4 shadow-xs">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <h2 className="font-bold text-lg flex items-center gap-2">
+                      <MonitorSmartphone className="w-5 h-5 text-emerald-600" />
+                      <span>
+                        {lang === "bn"
+                          ? "সাম্প্রতিক ভিজিটর লগ (IP, ডিভাইস, লোকেশন ও পেজ)"
+                          : "Recent Visitor Log (IP, Device, Location & Page)"}
+                      </span>
+                    </h2>
+                  </div>
+                  <div className="relative w-full sm:w-64">
+                    <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" />
+                    <input
+                      type="text"
+                      value={visitorQuery}
+                      onChange={(e) => setVisitorQuery(e.target.value)}
+                      placeholder={
+                        lang === "bn" ? "IP, শহর, ডিভাইস বা পেজ খুঁজুন..." : "Filter IP, device, location, page..."
+                      }
+                      className="w-full pl-8 pr-3 py-1.5 rounded-xl border border-emerald-900/15 bg-transparent text-xs"
+                    />
+                  </div>
+                </div>
+
+                {data.recentVisits.length === 0 ? (
+                  <p className="text-sm text-slate-500 py-8 text-center">
+                    {lang === "bn"
+                      ? "এখনো কোনো ভিজিটর লগ নেই। যেকোনো পেজ ভিজিট করলে এখানে দেখা যাবে।"
+                      : "No visitor logs yet. Visit public pages to see live tracking here."}
+                  </p>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-xs sm:text-sm border-collapse min-w-[680px]">
+                      <thead>
+                        <tr className="border-b border-emerald-900/10 text-xs text-slate-500">
+                          <th className="py-2.5 pr-3">IP Address</th>
+                          <th className="py-2.5 px-3">Device</th>
+                          <th className="py-2.5 px-3">Location</th>
+                          <th className="py-2.5 px-3">Visited Page</th>
+                          <th className="py-2.5 pl-3 text-right">Time (UTC)</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {data.recentVisits
+                          .filter((v) => {
+                            const q = visitorQuery.trim().toLowerCase();
+                            if (!q) return true;
+                            return (
+                              v.ip.toLowerCase().includes(q) ||
+                              v.device.toLowerCase().includes(q) ||
+                              v.location.toLowerCase().includes(q) ||
+                              v.path.toLowerCase().includes(q)
+                            );
+                          })
+                          .map((v) => (
+                            <tr
+                              key={v.id}
+                              className="border-b border-emerald-900/5 dark:border-emerald-400/5 last:border-0 text-xs"
+                            >
+                              <td className="py-2.5 pr-3 font-mono font-semibold text-emerald-800 dark:text-emerald-300">
+                                {v.ip}
+                              </td>
+                              <td className="py-2.5 px-3">{v.device}</td>
+                              <td className="py-2.5 px-3 text-slate-600 dark:text-emerald-100/75">
+                                {v.location}
+                              </td>
+                              <td className="py-2.5 px-3 font-mono text-amber-700 dark:text-amber-300">
+                                {v.path}
+                              </td>
+                              <td className="py-2.5 pl-3 text-right text-slate-400 tabular-nums">
+                                {v.visited_at}
+                              </td>
+                            </tr>
+                          ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
               </div>
             </div>
           )}

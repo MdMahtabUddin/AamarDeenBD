@@ -1,6 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useState, useCallback, useRef } from "react";
+import { usePathname } from "next/navigation";
 import { dictionaries, Dictionary } from "@/lib/i18n";
 import { Language, LocationConfig, PrayerSettings, UserSession } from "@/lib/types";
 import { getNextPrayerInfo } from "@/lib/services/prayer";
@@ -73,6 +74,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [reportContext, setReportContext] = useState<string | null>(null);
   const [hydrated, setHydrated] = useState(false);
   const notifiedPrayersRef = useRef<Set<string>>(new Set());
+  const lastTrackedPathRef = useRef<string | null>(null);
+  const pathname = usePathname();
 
   const refreshUser = useCallback(async () => {
     try {
@@ -154,6 +157,33 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const timer = setInterval(checkPrayerAlert, 30000);
     return () => clearInterval(timer);
   }, [prayerSettings, location, lang]);
+
+  // Track page visits for Admin Analytics (non-blocking)
+  useEffect(() => {
+    if (!hydrated || !pathname) return;
+    if (pathname.startsWith("/admin")) return;
+    if (lastTrackedPathRef.current === pathname) return;
+    lastTrackedPathRef.current = pathname;
+
+    let visitorId = localStorage.getItem("amardeen_visitor_id");
+    if (!visitorId) {
+      visitorId =
+        typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+          ? crypto.randomUUID()
+          : `v-${Math.random().toString(36).slice(2)}-${Date.now()}`;
+      localStorage.setItem("amardeen_visitor_id", visitorId);
+    }
+
+    fetch("/api/analytics/visit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        path: pathname,
+        visitorId,
+        appCity: location.name,
+      }),
+    }).catch(() => {});
+  }, [hydrated, pathname, location.name]);
 
   const syncPreferences = useCallback(
     async (payload: Record<string, unknown>) => {

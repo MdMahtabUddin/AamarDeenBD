@@ -100,6 +100,20 @@ export function getDb() {
       target TEXT NOT NULL,
       created_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
+    CREATE TABLE IF NOT EXISTS visitor_logs (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      visitor_id TEXT NOT NULL,
+      ip TEXT NOT NULL,
+      device TEXT NOT NULL,
+      os TEXT NOT NULL,
+      browser TEXT NOT NULL,
+      location TEXT NOT NULL,
+      path TEXT NOT NULL,
+      date_key TEXT NOT NULL,
+      visited_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+    CREATE INDEX IF NOT EXISTS idx_visitor_date ON visitor_logs(date_key);
+    CREATE INDEX IF NOT EXISTS idx_visitor_path ON visitor_logs(path);
   `);
 
   const countRow = db.prepare("SELECT COUNT(*) as c FROM users").get() as { c: number };
