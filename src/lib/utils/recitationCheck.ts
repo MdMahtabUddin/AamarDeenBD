@@ -1,17 +1,32 @@
 /**
  * Arabic Recitation Normalizer & Similarity Evaluator
- * Compares spoken Arabic transcript from Web Speech API against the target Ayah text.
+ * Properly bridges Quranic Uthmani script (with dagger Alif ٰ, Alif Wasla ٱ, Hamza variants)
+ * and standard Arabic Speech-to-Text output (e.g. Chrome/Edge ar-SA).
  */
 
 export function normalizeArabic(text: string): string {
   return text
-    .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, "") // strip tashkeel & Quranic stop marks
-    .replace(/[أإآٱ]/g, "ا")
+    // Convert dagger/superscript Alif (\u0670) to regular Alif so مَٰلِكِ matches مالك and ٱلرَّحْمَٰنِ matches الرحمان
+    .replace(/\u0670/g, "ا")
+    // Strip standard tashkeel & Quranic pause marks
+    .replace(/[\u064B-\u065F\u06D6-\u06ED\u0640]/g, "")
+    .replace(/[أإآٱء]/g, "ا")
+    .replace(/[ؤ]/g, "و")
+    .replace(/[ئى]/g, "ي")
     .replace(/ة/g, "ه")
-    .replace(/ى/g, "ي")
+    // Remove extra spaces/non-Arabic punctuation
     .replace(/[^\u0621-\u064A\s]/g, "")
     .replace(/\s+/g, " ")
     .trim();
+}
+
+/**
+ * Strips medial silent/optional Alif so Uthmani defective spellings (e.g. الرحمن vs الرحمان, ملك vs مالك)
+ * compare accurately against Speech-to-Text output without losing word identity.
+ */
+function consonantSkeleton(word: string): string {
+  if (word.length <= 2) return word;
+  return word[0] + word.slice(1).replace(/ا/g, "");
 }
 
 function levenshtein(a: string, b: string): number {
@@ -39,6 +54,7 @@ function levenshtein(a: string, b: string): number {
 export interface RecitationResult {
   passed: boolean;
   score: number; // 0 to 100
+  spokenRaw: string;
   spokenNormalized: string;
   targetNormalized: string;
   wordResults: { word: string; matched: boolean }[];
@@ -55,38 +71,48 @@ export function evaluateRecitation(
     return {
       passed: false,
       score: 0,
+      spokenRaw: spokenArabic.trim(),
       spokenNormalized: spokenNorm,
       targetNormalized: targetNorm,
-      wordResults: targetNorm.split(" ").map((w) => ({ word: w, matched: false })),
+      wordResults: targetNorm.split(" ").filter(Boolean).map((w) => ({ word: w, matched: false })),
     };
   }
 
   const targetWords = targetNorm.split(" ").filter(Boolean);
   const spokenWords = spokenNorm.split(" ").filter(Boolean);
 
+  // Also check concatenated spoken string in case STT joined two short words (e.g. بسم الله -> بسمالله)
+  const spokenJoined = spokenWords.join("");
+
   const wordResults = targetWords.map((tw) => {
-    const matched = spokenWords.some((sw) => {
-      if (sw === tw) return true;
-      const dist = levenshtein(sw, tw);
-      const maxLen = Math.max(sw.length, tw.length);
-      return maxLen > 0 && dist / maxLen <= 0.34;
-    });
+    const twSkel = consonantSkeleton(tw);
+    const matched =
+      spokenWords.some((sw) => {
+        if (sw === tw || consonantSkeleton(sw) === twSkel) return true;
+        const dist = levenshtein(consonantSkeleton(sw), twSkel);
+        const maxLen = Math.max(sw.length, twSkel.length);
+        return maxLen > 0 && dist / maxLen <= 0.34;
+      }) || spokenJoined.includes(twSkel);
+
     return { word: tw, matched };
   });
 
   const matchedCount = wordResults.filter((w) => w.matched).length;
   const wordScore = targetWords.length > 0 ? (matchedCount / targetWords.length) * 100 : 0;
 
-  const charDist = levenshtein(spokenNorm, targetNorm);
-  const maxChar = Math.max(spokenNorm.length, targetNorm.length);
+  const skelSpoken = spokenWords.map(consonantSkeleton).join(" ");
+  const skelTarget = targetWords.map(consonantSkeleton).join(" ");
+  const charDist = levenshtein(skelSpoken, skelTarget);
+  const maxChar = Math.max(skelSpoken.length, skelTarget.length);
   const charScore = maxChar > 0 ? Math.max(0, (1 - charDist / maxChar) * 100) : 0;
 
-  const score = Math.round(wordScore * 0.65 + charScore * 0.35);
+  const score = Math.round(wordScore * 0.7 + charScore * 0.3);
   const passed = score >= 65;
 
   return {
     passed,
     score,
+    spokenRaw: spokenArabic.trim(),
     spokenNormalized: spokenNorm,
     targetNormalized: targetNorm,
     wordResults,

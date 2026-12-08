@@ -31,6 +31,21 @@ import { QURAN_RECITERS, SURAH_LIST } from "@/lib/services/quran";
 import { arabicToBanglaPronunciation } from "@/lib/utils/arabicToBangla";
 import { evaluateRecitation, RecitationResult } from "@/lib/utils/recitationCheck";
 
+interface SpeechRecognitionAlternative {
+  transcript: string;
+}
+
+interface SpeechRecognitionResultItem {
+  isFinal: boolean;
+  length: number;
+  [index: number]: SpeechRecognitionAlternative;
+}
+
+interface SpeechRecognitionEventLike {
+  resultIndex: number;
+  results: ArrayLike<SpeechRecognitionResultItem>;
+}
+
 interface SpeechRecognitionInstance {
   lang: string;
   interimResults: boolean;
@@ -38,7 +53,8 @@ interface SpeechRecognitionInstance {
   continuous: boolean;
   start: () => void;
   stop: () => void;
-  onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+  abort?: () => void;
+  onresult: ((e: SpeechRecognitionEventLike) => void) | null;
   onerror: ((e: { error: string }) => void) | null;
   onend: (() => void) | null;
 }
@@ -69,8 +85,13 @@ export function QuranReader({
 
   // Voice recitation state
   const [listeningAyah, setListeningAyah] = useState<number | null>(null);
+  const [liveTranscript, setLiveTranscript] = useState<string>("");
   const [voiceResults, setVoiceResults] = useState<Record<number, RecitationResult>>({});
   const [voiceError, setVoiceError] = useState<string | null>(null);
+  const voiceTranscriptRef = useRef<string>("");
+  const voiceAlternativesRef = useRef<string[]>([]);
+  const silenceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const activeVoiceAyahRef = useRef<AyahItem | null>(null);
 
   // Custom Bangla pronunciation editor state
   const [customProns, setCustomProns] = useState<Record<string, string>>(() => {
@@ -127,7 +148,8 @@ export function QuranReader({
     );
     return () => {
       audioRef.current?.pause();
-      recognitionRef.current?.stop();
+      recognitionRef.current?.abort?.();
+      if (silenceTimerRef.current) clearTimeout(silenceTimerRef.current);
     };
   }, [surah]);
 
@@ -220,11 +242,46 @@ export function QuranReader({
     setIsPaused(false);
   };
 
+  const finalizeVoiceCheck = useCallback(() => {
+    if (silenceTimerRef.current) {
+      clearTimeout(silenceTimerRef.current);
+      silenceTimerRef.current = null;
+    }
+    const targetAyah = activeVoiceAyahRef.current;
+    const combined = voiceTranscriptRef.current.trim();
+    if (targetAyah && combined) {
+      const candidates = [combined, ...voiceAlternativesRef.current].filter(Boolean);
+      let bestEvaluation: RecitationResult | null = null;
+      for (const cand of candidates) {
+        const evalRes = evaluateRecitation(cand, targetAyah.arabic);
+        if (!bestEvaluation || evalRes.score > bestEvaluation.score) {
+          bestEvaluation = evalRes;
+        }
+      }
+      if (bestEvaluation) {
+        setVoiceResults((prev) => ({
+          ...prev,
+          [targetAyah.numberInSurah]: bestEvaluation!,
+        }));
+      }
+    } else if (targetAyah) {
+      setVoiceError(
+        lang === "bn"
+          ? "কোনো কথা শোনা যায়নি। অনুগ্রহ করে মাইক্রোফোনের কাছে গিয়ে আবার আরবিতে পড়ুন।"
+          : "No speech detected. Please speak clearly into your microphone and try again."
+      );
+    }
+    activeVoiceAyahRef.current = null;
+    setListeningAyah(null);
+    setLiveTranscript("");
+  }, [lang]);
+
   const startVoiceCheck = (ayah: AyahItem) => {
     setVoiceError(null);
+
+    // If user clicks again on the active listening Ayah, stop & evaluate immediately
     if (listeningAyah === ayah.numberInSurah) {
       recognitionRef.current?.stop();
-      setListeningAyah(null);
       return;
     }
 
@@ -249,40 +306,82 @@ export function QuranReader({
     }
 
     try {
-      recognitionRef.current?.stop();
+      // Abort any previous session completely and clear old cached result for this Ayah
+      if (silenceTimerRef.current) clearTimeout(silenceTimerRef.current);
+      if (recognitionRef.current) {
+        recognitionRef.current.onresult = null;
+        recognitionRef.current.onerror = null;
+        recognitionRef.current.onend = null;
+        recognitionRef.current.abort?.();
+        recognitionRef.current.stop();
+      }
+
+      voiceTranscriptRef.current = "";
+      voiceAlternativesRef.current = [];
+      activeVoiceAyahRef.current = ayah;
+      setLiveTranscript("");
+      setVoiceResults((prev) => {
+        const next = { ...prev };
+        delete next[ayah.numberInSurah];
+        return next;
+      });
+
       const rec = new SpeechRec();
       rec.lang = "ar-SA";
-      rec.interimResults = false;
+      rec.interimResults = true;
       rec.maxAlternatives = 3;
-      rec.continuous = false;
+      rec.continuous = true;
       recognitionRef.current = rec;
       setListeningAyah(ayah.numberInSurah);
 
       rec.onresult = (event) => {
-        const firstGroup = event.results[0];
-        let bestEvaluation: RecitationResult | null = null;
-        for (let i = 0; i < firstGroup.length; i++) {
-          const transcript = firstGroup[i]?.transcript || "";
-          const evalRes = evaluateRecitation(transcript, ayah.arabic);
-          if (!bestEvaluation || evalRes.score > bestEvaluation.score) {
-            bestEvaluation = evalRes;
+        if (silenceTimerRef.current) clearTimeout(silenceTimerRef.current);
+
+        let finalPart = "";
+        let interimPart = "";
+        const altPieces: string[] = [];
+
+        for (let i = 0; i < event.results.length; i++) {
+          const resItem = event.results[i];
+          const primary = resItem[0]?.transcript || "";
+          if (resItem.isFinal) {
+            finalPart += (finalPart ? " " : "") + primary;
+            for (let a = 1; a < resItem.length; a++) {
+              const altText = resItem[a]?.transcript;
+              if (altText) altPieces.push(altText);
+            }
+          } else {
+            interimPart += (interimPart ? " " : "") + primary;
           }
         }
-        if (bestEvaluation) {
-          setVoiceResults((prev) => ({
-            ...prev,
-            [ayah.numberInSurah]: bestEvaluation!,
-          }));
+
+        const liveText = [finalPart, interimPart].filter(Boolean).join(" ").trim();
+        voiceTranscriptRef.current = liveText;
+        if (altPieces.length > 0 && finalPart) {
+          voiceAlternativesRef.current = altPieces;
         }
-        setListeningAyah(null);
+        setLiveTranscript(liveText);
+
+        // Auto-stop and verify 2.2s after user pauses speaking
+        silenceTimerRef.current = setTimeout(() => {
+          rec.stop();
+        }, 2200);
       };
 
       rec.onerror = (err) => {
+        if (err.error === "aborted") return;
+        if (silenceTimerRef.current) clearTimeout(silenceTimerRef.current);
         if (err.error === "not-allowed") {
           setVoiceError(
             lang === "bn"
               ? "মাইক্রোফোন অনুমতি দেওয়া হয়নি। ব্রাউজার সেটিংস থেকে মাইক্রোফোন অনুমতি দিন।"
               : "Microphone permission denied. Please allow microphone access."
+          );
+        } else if (err.error === "no-speech") {
+          setVoiceError(
+            lang === "bn"
+              ? "কোনো শব্দ পাওয়া যায়নি। আবার 'ভয়েস যাচাই' চাপুন এবং স্পষ্টভাবে আরবি পড়ুন।"
+              : "No speech detected. Tap 'Recite' and speak clearly."
           );
         } else {
           setVoiceError(
@@ -291,16 +390,22 @@ export function QuranReader({
               : "Could not hear recitation clearly. Please try again."
           );
         }
+        activeVoiceAyahRef.current = null;
         setListeningAyah(null);
+        setLiveTranscript("");
       };
 
       rec.onend = () => {
-        setListeningAyah(null);
+        if (activeVoiceAyahRef.current) {
+          finalizeVoiceCheck();
+        }
       };
 
       rec.start();
     } catch {
+      activeVoiceAyahRef.current = null;
       setListeningAyah(null);
+      setLiveTranscript("");
       setVoiceError(
         lang === "bn"
           ? "ভয়েস যাচাই শুরু করা যায়নি।"
@@ -620,8 +725,8 @@ export function QuranReader({
                       <span>
                         {isListening
                           ? lang === "bn"
-                            ? "শুনছি..."
-                            : "Listening..."
+                            ? "থামান ও যাচাই করুন"
+                            : "Stop & Verify"
                           : lang === "bn"
                           ? "ভয়েস যাচাই"
                           : "Recite"}
@@ -754,8 +859,32 @@ export function QuranReader({
                   </div>
                 )}
 
+                {/* Live Speech Recognition Transcript while Listening */}
+                {isListening && (
+                  <div className="p-4 rounded-2xl bg-red-500/10 border border-red-500/25 space-y-2 animate-fade-up">
+                    <div className="flex items-center justify-between gap-2 text-xs font-bold text-red-700 dark:text-red-300">
+                      <span className="flex items-center gap-1.5">
+                        <span className="w-2 h-2 rounded-full bg-red-600 animate-ping" />
+                        {lang === "bn"
+                          ? "শুনছি... স্পষ্টভাবে আরবিতে পড়ুন (পড়া শেষে ২ সেকেন্ড থামুন বা বাটনে চাপুন)"
+                          : "Listening... Recite clearly in Arabic"}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => recognitionRef.current?.stop()}
+                        className="px-2.5 py-1 rounded-lg bg-red-600 text-white text-[11px]"
+                      >
+                        {lang === "bn" ? "যাচাই করুন" : "Verify Now"}
+                      </button>
+                    </div>
+                    <div className="font-arabic text-xl text-right text-emerald-950 dark:text-emerald-100 min-h-[28px]" dir="rtl">
+                      {liveTranscript || (lang === "bn" ? "..." : "...")}
+                    </div>
+                  </div>
+                )}
+
                 {/* Voice Recitation Feedback */}
-                {voiceRes && (
+                {!isListening && voiceRes && (
                   <div
                     className={`p-4 rounded-2xl border space-y-2.5 animate-fade-up ${
                       voiceRes.passed
@@ -786,7 +915,7 @@ export function QuranReader({
                         )}
                       </div>
 
-                      {!voiceRes.passed && (
+                      <div className="flex items-center gap-1.5">
                         <button
                           type="button"
                           onClick={() => startVoiceCheck(ayah)}
@@ -794,8 +923,31 @@ export function QuranReader({
                         >
                           {lang === "bn" ? "আবার চেষ্টা করুন" : "Try Again"}
                         </button>
-                      )}
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setVoiceResults((prev) => {
+                              const next = { ...prev };
+                              delete next[ayah.numberInSurah];
+                              return next;
+                            })
+                          }
+                          className="p-1 rounded-lg hover:bg-black/10 text-slate-500"
+                          title="Clear"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
                     </div>
+
+                    {voiceRes.spokenRaw && (
+                      <div className="text-xs text-slate-600 dark:text-emerald-100/75 flex items-center justify-between gap-2 bg-white/60 dark:bg-black/20 px-3 py-1.5 rounded-xl">
+                        <span>{lang === "bn" ? "আপনার উচ্চারিত:" : "Heard:"}</span>
+                        <span className="font-arabic text-base" dir="rtl">
+                          {voiceRes.spokenRaw}
+                        </span>
+                      </div>
+                    )}
 
                     <div className="flex flex-wrap gap-1.5 justify-end font-arabic text-lg" dir="rtl">
                       {voiceRes.wordResults.map((wr, idx) => (
