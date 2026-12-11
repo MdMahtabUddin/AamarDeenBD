@@ -5,6 +5,8 @@ import Link from "next/link";
 import { Search, ArrowRight } from "lucide-react";
 import { useApp } from "@/components/providers/AppProvider";
 import { KNOWLEDGE_ARTICLES } from "@/lib/services/knowledge";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { breadcrumbJsonLd, HOME_CRUMB } from "@/lib/seo";
 
 export default function IslamicQuestionsPage() {
   const { lang, t } = useApp();
@@ -22,6 +24,7 @@ export default function IslamicQuestionsPage() {
 
   return (
     <div className="space-y-6 animate-fade-up">
+      <JsonLd data={breadcrumbJsonLd([HOME_CRUMB, { name: "ইসলামিক প্রশ্নোত্তর", path: "/islamic-questions" }])} />
       <div>
         <h1 className="text-2xl sm:text-3xl font-bold text-emerald-950 dark:text-emerald-50">
           📚 {t.nav.knowledge}

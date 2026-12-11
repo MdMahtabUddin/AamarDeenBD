@@ -7,6 +7,8 @@ import { Footer } from "@/components/layout/Footer";
 import { MobileBottomNav } from "@/components/layout/MobileBottomNav";
 import { ReportModal } from "@/components/common/ReportModal";
 import { InstallPrompt } from "@/components/common/InstallPrompt";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { SITE_URL, SITE_NAME, SITE_TITLE, SITE_DESCRIPTION, OG_IMAGE, siteJsonLd } from "@/lib/seo";
 
 const sans = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -31,36 +33,77 @@ const arabic = Scheherazade_New({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "AmarDeen (আমার দ্বীন) — আপনার প্রতিদিনের দ্বীনি সঙ্গী",
+    default: SITE_TITLE,
     template: "%s | AmarDeen (আমার দ্বীন)",
   },
-  description:
-    "বাংলাদেশ ও বিশ্বের মুসলিমদের জন্য আধুনিক ইসলামিক ওয়েব প্ল্যাটফর্ম — নামাজের সময়সূচি, আল-কুরআন, সহীহ দোয়া ও হাদিস, যিকির, কিবলা, যাকাত ক্যালকুলেটর ও রমজান সঙ্গী।",
+  description: SITE_DESCRIPTION,
   keywords: [
     "AmarDeen",
     "আমার দ্বীন",
+    "নামাজের সময়",
+    "নামাজের সময়সূচি",
+    "আজকের নামাজের সময়",
     "Prayer Times Bangladesh",
     "Dhaka Namaz Time",
+    "ঢাকার নামাজের সময়",
+    "বাংলা কুরআন",
     "Bangla Quran",
+    "দোয়া",
     "Hisn al Muslim Bangla",
+    "হাদিস",
+    "যাকাত ক্যালকুলেটর",
     "Zakat Calculator Bangladesh",
+    "কিবলা",
     "Qibla Finder",
+    "রমজান",
+    "ইসলামিক ক্যালেন্ডার",
+    "আল্লাহর ৯৯ নাম",
+    "যিকির",
   ],
+  applicationName: SITE_NAME,
+  authors: [{ name: "AmarDeen" }],
+  creator: "AmarDeen",
+  publisher: "AmarDeen",
+  category: "Islamic",
+  alternates: { canonical: "/" },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
+  },
   manifest: "/manifest.webmanifest",
   openGraph: {
-    title: "AmarDeen (আমার দ্বীন) — Your Daily Islamic Companion",
-    description:
-      "নামাজের সময়সূচি, কুরআন, দোয়া, হাদিস, যিকির, কিবলা এবং যাকাত ক্যালকুলেটর — আপনার প্রতিদিনের দ্বীনি সঙ্গী।",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    url: "/",
     type: "website",
     locale: "bn_BD",
     alternateLocale: ["en_US"],
-    siteName: "AmarDeen",
+    siteName: SITE_NAME,
+    images: [OG_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
-    title: "AmarDeen (আমার দ্বীন)",
-    description: "Your Daily Islamic Companion — Prayer Times, Quran, Dua, Hadith, Zakat & Qibla",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    images: [OG_IMAGE.url],
   },
 };
 
@@ -87,6 +130,7 @@ export default function RootLayout({
         <link rel="dns-prefetch" href="https://www.hisnmuslim.com" />
       </head>
       <body className="min-h-full flex flex-col islamic-pattern-subtle">
+        <JsonLd data={siteJsonLd()} />
         <AppProvider>
           <Navbar />
           <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12">

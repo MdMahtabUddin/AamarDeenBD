@@ -1,16 +1,20 @@
 import type { Metadata } from "next";
+import { pageMetadata, breadcrumbJsonLd, HOME_CRUMB } from "@/lib/seo";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { DhikrCounter } from "@/components/dhikr/DhikrCounter";
 
-export const metadata: Metadata = {
-  title: "Daily Dhikr Counter — দৈনিক যিকির",
+export const metadata: Metadata = pageMetadata({
+  title: "যিকির কাউন্টার — তাসবীহ গণনা (Dhikr & Tasbih Counter)",
   description:
-    "Interactive Tasbih & Dhikr counter for SubhanAllah, Alhamdulillah, Allahu Akbar, Astaghfirullah, and Durood.",
-  alternates: { canonical: "/dhikr" },
-};
+    "সুবহানাল্লাহ, আলহামদুলিল্লাহ, আল্লাহু আকবার, আস্তাগফিরুল্লাহ ও দরূদ শরীফের যিকির গণনা করুন অনলাইন তাসবীহ কাউন্টারে।",
+  path: "/dhikr",
+  keywords: ["যিকির", "তাসবীহ কাউন্টার", "Dhikr counter", "Tasbih counter online"],
+});
 
 export default function DhikrPage() {
   return (
     <div className="max-w-2xl mx-auto space-y-6 animate-fade-up">
+      <JsonLd data={breadcrumbJsonLd([HOME_CRUMB, { name: "যিকির কাউন্টার", path: "/dhikr" }])} />
       <div>
         <h1 className="text-2xl sm:text-3xl font-bold text-emerald-950 dark:text-emerald-50">
           📿 Daily Dhikr Tracker / দৈনিক যিকির

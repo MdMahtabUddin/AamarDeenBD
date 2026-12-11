@@ -5,6 +5,8 @@ import Link from "next/link";
 import { Search, BookOpen, Bookmark, ArrowRight } from "lucide-react";
 import { useApp } from "@/components/providers/AppProvider";
 import { SURAH_LIST } from "@/lib/services/quran";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { breadcrumbJsonLd, HOME_CRUMB } from "@/lib/seo";
 
 export default function QuranPage() {
   const { lang, t, bookmarks } = useApp();
@@ -57,6 +59,7 @@ export default function QuranPage() {
 
   return (
     <div className="space-y-6 animate-fade-up">
+      <JsonLd data={breadcrumbJsonLd([HOME_CRUMB, { name: "আল-কুরআন (Quran)", path: "/quran" }])} />
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold text-emerald-950 dark:text-emerald-50">

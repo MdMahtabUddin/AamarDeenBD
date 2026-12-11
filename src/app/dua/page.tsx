@@ -7,6 +7,8 @@ import { useApp } from "@/components/providers/AppProvider";
 import { DUA_CATEGORIES, VERIFIED_DUAS } from "@/lib/services/dua";
 import { DuaCard } from "@/components/dua/DuaCard";
 import { DuaItem } from "@/lib/types";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { breadcrumbJsonLd, HOME_CRUMB } from "@/lib/seo";
 
 export default function DuaPage() {
   const { lang, t } = useApp();
@@ -53,6 +55,7 @@ export default function DuaPage() {
 
   return (
     <div className="space-y-6 animate-fade-up">
+      <JsonLd data={breadcrumbJsonLd([HOME_CRUMB, { name: "দোয়া (Duas)", path: "/dua" }])} />
       <div>
         <h1 className="text-2xl sm:text-3xl font-bold text-emerald-950 dark:text-emerald-50">
           🤲 {t.nav.dua}

@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BANGLADESH_CITIES } from "@/lib/services/prayer";
 import { PrayerTimesView } from "@/components/prayer/PrayerTimesView";
+import { pageMetadata, breadcrumbJsonLd, HOME_CRUMB } from "@/lib/seo";
+import { JsonLd } from "@/components/seo/JsonLd";
 
 export async function generateMetadata({
   params,
@@ -12,11 +14,19 @@ export async function generateMetadata({
   const loc = BANGLADESH_CITIES[city.toLowerCase()];
   if (!loc) return { title: "Prayer Times" };
 
-  return {
-    title: `${loc.city} Prayer Times — ${loc.nameBn} নামাজের সময়সূচি`,
-    description: `Today's accurate Fajr, Dhuhr, Asr, Maghrib, and Isha prayer times in ${loc.name}.`,
-    alternates: { canonical: `/bd/prayer-times/${city.toLowerCase()}` },
-  };
+  const cityBn = loc.nameBn.split(",")[0];
+  return pageMetadata({
+    title: `${cityBn} নামাজের সময়সূচি — ${loc.city} Prayer Times আজকের`,
+    description: `আজ ${cityBn}য় ফজর, সূর্যোদয়, যোহর, আসর, মাগরিব ও এশার নামাজের সঠিক সময় দেখুন। ${loc.city} prayer times today with monthly schedule.`,
+    path: `/bd/prayer-times/${city.toLowerCase()}`,
+    keywords: [
+      `${cityBn} নামাজের সময়`,
+      `${loc.city} prayer times`,
+      `${loc.city} namaz time`,
+      "নামাজের সময়সূচি",
+      "Prayer times Bangladesh",
+    ],
+  });
 }
 
 export default async function BangladeshCityPrayerPage({
@@ -28,5 +38,16 @@ export default async function BangladeshCityPrayerPage({
   const loc = BANGLADESH_CITIES[city.toLowerCase()];
   if (!loc) notFound();
 
-  return <PrayerTimesView initialCity={loc} />;
+  return (
+    <>
+      <JsonLd
+        data={breadcrumbJsonLd([
+          HOME_CRUMB,
+          { name: "নামাজের সময়সূচি (Prayer Times)", path: "/prayer-times" },
+          { name: `${loc.nameBn.split(",")[0]} নামাজের সময় (${loc.city})`, path: `/bd/prayer-times/${city.toLowerCase()}` },
+        ])}
+      />
+      <PrayerTimesView initialCity={loc} />
+    </>
+  );
 }

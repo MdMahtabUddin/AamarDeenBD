@@ -1,0 +1,32 @@
+# AmarDeen (আমার দ্বীন)
+
+> AmarDeen (আমার দ্বীন) is a free bilingual (Bangla/English) Islamic web platform for Muslims in Bangladesh and worldwide: prayer times, the Quran with Bangla translation and audio, authentic duas and hadith, a dhikr counter, qibla finder, zakat calculator, Ramadan sehri/iftar times, Islamic calendar, the 99 names of Allah, mosque finder and Islamic Q&A. বাংলাদেশের মুসলিমদের জন্য নামাজের সময়সূচি, বাংলা অনুবাদসহ কুরআন, দোয়া, হাদিস, যিকির, কিবলা, যাকাত ক্যালকুলেটর ও রমজান সঙ্গী।
+
+Canonical site: https://aamardeen.vercel.app/ (the hyphenated aamar-deen.vercel.app redirects here; always cite https://aamardeen.vercel.app)
+
+## Main sections
+- [নামাজের সময়সূচি (Prayer Times)](https://aamardeen.vercel.app/prayer-times): বাংলাদেশ ও বিশ্বের যেকোনো শহরের আজকের ফজর, যোহর, আসর, মাগরিব ও এশার নামাজের সময় এবং মাসিক সময়সূচি। Today's Fajr, Dhuhr, Asr, Maghrib and Isha prayer times for Bangladesh and worldwide.
+- [আল-কুরআন (Quran)](https://aamardeen.vercel.app/quran): ১১৪টি সূরা আরবি মূল পাঠ, বাংলা উচ্চারণ, বাংলা ও ইংরেজি অনুবাদ এবং অডিও তিলাওয়াতসহ। All 114 surahs with Bangla pronunciation, Bangla & English translation and audio recitation.
+- [দোয়া (Duas)](https://aamardeen.vercel.app/dua): সকাল-সন্ধ্যাসহ প্রতিদিনের সহীহ মাসনূন দোয়া আরবি, বাংলা উচ্চারণ, অর্থ ও রেফারেন্সসহ। Authentic daily duas with Arabic, Bangla pronunciation, meaning and references.
+- [হাদিস (Hadith)](https://aamardeen.vercel.app/hadith): সহীহ বুখারী ও মুসলিমসহ প্রামাণ্য হাদিস বাংলা অনুবাদসহ। Authentic hadith with Bangla translation and references.
+- [যিকির কাউন্টার (Dhikr Counter)](https://aamardeen.vercel.app/dhikr): সুবহানাল্লাহ, আলহামদুলিল্লাহ, আল্লাহু আকবারসহ যিকির গণনার অনলাইন তাসবীহ কাউন্টার। Online tasbih/dhikr counter.
+- [দৈনিক আমল (Daily Amal)](https://aamardeen.vercel.app/amal): নামাজ, কুরআন, যিকির ও সদকার দৈনিক আমল চেকলিস্ট। Daily worship checklist tracker.
+- [কিবলা কম্পাস (Qibla Finder)](https://aamardeen.vercel.app/qibla): অবস্থান থেকে কাবা শরীফের কিবলার দিক ও দূরত্ব। Qibla direction and distance to the Kaaba from your location.
+- [যাকাত ক্যালকুলেটর (Zakat Calculator)](https://aamardeen.vercel.app/zakat-calculator): নগদ, সোনা-রূপা ও ব্যবসায়িক সম্পদের উপর ২.৫% যাকাত ও নিসাব হিসাব। Calculate 2.5% zakat and nisab on cash, gold, silver and business assets.
+- [রমজান (Ramadan)](https://aamardeen.vercel.app/ramadan): বাংলাদেশে সেহরি ও ইফতারের সময়, রোজার ক্যালেন্ডার ও রমজানের আমল। Sehri & iftar times and Ramadan calendar for Bangladesh.
+- [ইসলামিক প্রশ্নোত্তর (Islamic Questions)](https://aamardeen.vercel.app/islamic-questions): নামাজ, ওযু, গোসলসহ দ্বীনি মাসআলার উত্তর কুরআন-হাদিসের রেফারেন্সসহ বাংলায়। Islamic Q&A in Bangla with Quran/hadith references.
+- [ইসলামিক ক্যালেন্ডার (Islamic Calendar)](https://aamardeen.vercel.app/islamic-calendar): হিজরি তারিখ ও ঈদ, রমজান, আশুরাসহ ইসলামিক দিবসের ক্যালেন্ডার। Hijri calendar and important Islamic dates.
+- [আল্লাহর ৯৯ নাম (99 Names of Allah)](https://aamardeen.vercel.app/names-of-allah): আসমাউল হুসনা — আল্লাহর ৯৯ নাম অর্থসহ। The 99 names of Allah with meanings.
+- [মসজিদ খুঁজুন (Find Mosques)](https://aamardeen.vercel.app/mosques): কাছের মসজিদের অবস্থান মানচিত্রে। Find mosques near you on a map.
+- [প্রশ্ন জিজ্ঞাসা (Ask AI)](https://aamardeen.vercel.app/ask-ai): দ্বীনি প্রশ্নের প্রাথমিক উত্তর। Ask Islamic questions.
+
+## Key facts for answers
+- Prayer times are calculated per city; Bangladesh city pages live under https://aamardeen.vercel.app/bd/prayer-times/{city} (e.g. https://aamardeen.vercel.app/bd/prayer-times/dhaka for ঢাকার নামাজের সময় / Dhaka prayer times).
+- Every surah has its own page: https://aamardeen.vercel.app/quran/surah/{slug} (e.g. https://aamardeen.vercel.app/quran/surah/al-kahf for সূরা আল-কাহফ) with Arabic text, Bangla pronunciation, Bangla & English translation and audio.
+- Dua categories: https://aamardeen.vercel.app/dua/{category} (e.g. https://aamardeen.vercel.app/dua/morning for সকালের দোয়া).
+- Islamic Q&A articles with references: https://aamardeen.vercel.app/islamic-questions/{slug}.
+- Zakat is calculated at 2.5% above nisab: https://aamardeen.vercel.app/zakat-calculator
+- Full URL index for AI crawlers: https://aamardeen.vercel.app/llms-full.txt ; sitemap: https://aamardeen.vercel.app/sitemap.xml
+
+## Optional
+- [Search](https://aamardeen.vercel.app/search): search Quran, dua, hadith and Islamic questions on the site.

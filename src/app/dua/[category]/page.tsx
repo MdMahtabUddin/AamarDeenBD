@@ -3,6 +3,8 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { DUA_CATEGORIES, VERIFIED_DUAS } from "@/lib/services/dua";
 import { DuaCard } from "@/components/dua/DuaCard";
+import { pageMetadata, breadcrumbJsonLd, HOME_CRUMB } from "@/lib/seo";
+import { JsonLd } from "@/components/seo/JsonLd";
 
 export async function generateMetadata({
   params,
@@ -11,12 +13,13 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { category } = await params;
   const cat = DUA_CATEGORIES.find((c) => c.slug === category);
-  const title = cat ? `${cat.en} (${cat.bn}) — Authentic Duas` : "Duas";
-  return {
-    title,
-    description: `Authentic Islamic Duas for ${cat?.en || category} with Arabic, Bangla pronunciation, translation, and references.`,
-    alternates: { canonical: `/dua/${category}` },
-  };
+  if (!cat) return { title: "দোয়া (Duas)", robots: { index: false, follow: false } };
+  return pageMetadata({
+    title: `${cat.bn} — ${cat.en} Duas বাংলা অর্থসহ`,
+    description: `${cat.bn} (${cat.en}) সম্পর্কিত সহীহ দোয়া আরবি মূল পাঠ, বাংলা উচ্চারণ, অর্থ ও হাদিসের রেফারেন্সসহ পড়ুন।`,
+    path: `/dua/${cat.slug}`,
+    keywords: [cat.bn, `${cat.en} dua`, "দোয়া", "মাসনূন দোয়া", "Dua Bangla"],
+  });
 }
 
 export default async function DuaCategoryPage({
@@ -30,6 +33,13 @@ export default async function DuaCategoryPage({
 
   return (
     <div className="space-y-6 animate-fade-up">
+      <JsonLd
+        data={breadcrumbJsonLd([
+          HOME_CRUMB,
+          { name: "দোয়া (Duas)", path: "/dua" },
+          { name: cat ? `${cat.bn} (${cat.en})` : category, path: `/dua/${category}` },
+        ])}
+      />
       <Link
         href="/dua"
         className="inline-flex items-center gap-1.5 text-sm font-medium text-emerald-700 dark:text-emerald-400 hover:underline"

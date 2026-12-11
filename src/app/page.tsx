@@ -92,6 +92,9 @@ export default function HomePage() {
 
   return (
     <div className="space-y-8 sm:space-y-10 animate-fade-up">
+      <h1 className="sr-only">
+        AmarDeen (আমার দ্বীন) — নামাজের সময়সূচি, আল-কুরআন, দোয়া, হাদিস, যিকির, কিবলা ও যাকাত ক্যালকুলেটর
+      </h1>
       {/* Subtle Live Announcement Bar + Ramadan countdown (right) */}
       <div className="rounded-2xl bg-emerald-50/90 dark:bg-emerald-950/50 border border-emerald-900/10 dark:border-emerald-400/15 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
         {announcement ? (

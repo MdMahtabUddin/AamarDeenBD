@@ -135,7 +135,7 @@ async function queryNominatim(lat: number, lng: number, delta = 0.035): Promise<
   const terms = ["মসজিদ", "জামে মসজিদ", "জামে", "jame masjid", "masjid", "mosque"];
   const headers = {
     Accept: "application/json",
-    "User-Agent": "AmarDeenApp/1.0 (https://amardeen.com)",
+    "User-Agent": "AmarDeenApp/1.0 (https://aamardeen.vercel.app)",
   };
 
   const results = await Promise.allSettled(
@@ -212,7 +212,7 @@ async function queryOverpassAround(
   const headers = {
     "Content-Type": "application/x-www-form-urlencoded",
     Accept: "application/json",
-    "User-Agent": "AmarDeenApp/1.0 (https://amardeen.com)",
+    "User-Agent": "AmarDeenApp/1.0 (https://aamardeen.vercel.app)",
   };
 
   const attempt = async (url: string): Promise<MosqueItem[]> => {

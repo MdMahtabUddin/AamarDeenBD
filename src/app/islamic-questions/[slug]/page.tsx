@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, BookOpen, Scale } from "lucide-react";
 import { KNOWLEDGE_ARTICLES } from "@/lib/services/knowledge";
+import { pageMetadata, breadcrumbJsonLd, HOME_CRUMB, SITE_URL } from "@/lib/seo";
+import { JsonLd } from "@/components/seo/JsonLd";
 
 export async function generateMetadata({
   params,
@@ -13,11 +15,16 @@ export async function generateMetadata({
   const article = KNOWLEDGE_ARTICLES.find((a) => a.slug === slug);
   if (!article) return { title: "Article Not Found" };
 
-  return {
-    title: `${article.questionBn} | ${article.questionEn}`,
-    description: article.shortAnswerEn,
-    alternates: { canonical: `/islamic-questions/${article.slug}` },
-  };
+  return pageMetadata({
+    title: article.questionBn,
+    description:
+      article.shortAnswerBn.length > 175
+        ? `${article.shortAnswerBn.slice(0, 172).trimEnd()}…`
+        : `${article.shortAnswerBn} ${article.questionEn}`,
+    path: `/islamic-questions/${article.slug}`,
+    keywords: [article.questionBn, article.category, "ইসলামিক প্রশ্নোত্তর", "মাসআলা"],
+    type: "article",
+  });
 }
 
 export default async function KnowledgeArticlePage({
@@ -46,11 +53,33 @@ export default async function KnowledgeArticlePage({
     ],
   };
 
+  const articleSchema = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: article.questionBn,
+    alternativeHeadline: article.questionEn,
+    description: article.shortAnswerBn,
+    inLanguage: "bn-BD",
+    articleSection: article.category,
+    mainEntityOfPage: `${SITE_URL}/islamic-questions/${article.slug}`,
+    author: { "@type": "Organization", name: "AmarDeen (আমার দ্বীন)", url: `${SITE_URL}/` },
+    publisher: {
+      "@type": "Organization",
+      name: "AmarDeen (আমার দ্বীন)",
+      logo: { "@type": "ImageObject", url: `${SITE_URL}/icon-512.png` },
+    },
+  };
+
   return (
     <article className="max-w-3xl mx-auto space-y-6 animate-fade-up">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+      <JsonLd data={faqSchema} />
+      <JsonLd data={articleSchema} />
+      <JsonLd
+        data={breadcrumbJsonLd([
+          HOME_CRUMB,
+          { name: "ইসলামিক প্রশ্নোত্তর", path: "/islamic-questions" },
+          { name: article.questionBn, path: `/islamic-questions/${article.slug}` },
+        ])}
       />
 
       <Link
