@@ -195,6 +195,19 @@ Canonical site: https://aamardeen.vercel.app/ (the hyphenated aamar-deen.vercel.
 - [যাকাত কাদেরকে দেওয়া যায় (যাকাতের ৮টি খাত)? (Who is eligible to receive Zakat?)](https://aamardeen.vercel.app/islamic-questions/zakat-kader-dewa-jay)
 - [রোজা ভঙ্গের প্রধান কারণসমূহ কী কী? (What are the main nullifiers of fasting?)](https://aamardeen.vercel.app/islamic-questions/roza-bhonger-karon-ki)
 - [তাহাজ্জুদ নামাজের সময় ও নিয়ম কী? (What is the time and method of Tahajjud prayer?)](https://aamardeen.vercel.app/islamic-questions/tahajjud-namazer-niyom-ki)
+- [রোজার নিয়ত কিভাবে করতে হয় (বাংলা উচ্চারণসহ)? (How to make the intention (Niyyah) for fasting, with Bangla pronunciation?)](https://aamardeen.vercel.app/islamic-questions/rozar-niyot-bangla-uccharon)
+- [যাকাতের হিসাব কিভাবে করতে হয়, নিসাব কত? (How is Zakat calculated and what is the Nisab threshold?)](https://aamardeen.vercel.app/islamic-questions/zakater-hisab-nisab-koto)
+- [তায়াম্মুমের নিয়ম কি, কখন তায়াম্মুম করা যায়? (What is the method of Tayammum and when is it allowed?)](https://aamardeen.vercel.app/islamic-questions/tayammumer-niyom-ki)
+- [জানাজার নামাজের নিয়ম কি, কয় তাকবীর? (How is the Janazah (funeral) prayer performed and how many Takbirs are there?)](https://aamardeen.vercel.app/islamic-questions/janazar-namazer-niyom)
+- [ঈদের নামাজের নিয়ম কি, কয় রাকাত ও কয় তাকবীর? (How is the Eid prayer performed, how many rak'ahs and extra takbirs?)](https://aamardeen.vercel.app/islamic-questions/eider-namazer-niyom)
+- [জুমার নামাজের নিয়ম কি, কার ওপর ফরজ? (How is Jumu'ah prayer performed and upon whom is it obligatory?)](https://aamardeen.vercel.app/islamic-questions/jumar-namazer-niyom)
+- [তারাবির নামাজ কত রাকাত ও কিভাবে পড়তে হয়? (How many rak'ahs is Taraweeh prayer and how is it performed?)](https://aamardeen.vercel.app/islamic-questions/tarabir-namaz-koto-rakat)
+- [কুরবানি কার ওপর ওয়াজিব ও কুরবানির নিয়ম কি? (Upon whom is Qurbani obligatory and what are its rules?)](https://aamardeen.vercel.app/islamic-questions/kurbani-kar-upor-wajib)
+- [হজের ফরজ কয়টি ও কী কী? (How many Fard (obligatory) acts are there in Hajj?)](https://aamardeen.vercel.app/islamic-questions/hajer-foroj-koyti)
+- [সেহরি ও ইফতারের দোয়া কি? (What are the duas for Suhoor (Sehri) and Iftar?)](https://aamardeen.vercel.app/islamic-questions/sehri-o-iftarer-dua)
+- [লাইলাতুল কদর কবে ও এই রাতের আমল কি? (When is Laylatul Qadr and what worship should be done on this night?)](https://aamardeen.vercel.app/islamic-questions/laylatul-qodorer-amol)
+- [বিতর নামাজের নিয়ম কি, কয় রাকাত ও দোয়ায়ে কুনুত? (How is Witr prayer performed, how many rak'ahs and the Dua-e-Qunut?)](https://aamardeen.vercel.app/islamic-questions/bitor-namazer-niyom)
+- [নামাজের ওয়াজিব কয়টি ও কী কী? (How many Wajib (obligatory) acts are there in Salah?)](https://aamardeen.vercel.app/islamic-questions/namazer-wajib-koyti)
 
 ## Optional
 - [Search](https://aamardeen.vercel.app/search): search Quran, dua, hadith and Islamic questions on the site.

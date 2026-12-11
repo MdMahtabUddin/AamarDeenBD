@@ -47,9 +47,14 @@ export default async function KnowledgeArticlePage({
         name: article.questionBn,
         acceptedAnswer: {
           "@type": "Answer",
-          text: `${article.shortAnswerBn} ${article.detailedExplanationBn}`,
+          text: `${article.shortAnswerBn} ${article.detailedExplanationBn.replace(/^##\s*/gm, "").replace(/^- /gm, "")}`,
         },
       },
+      ...(article.faqs ?? []).map((f) => ({
+        "@type": "Question",
+        name: f.questionBn,
+        acceptedAnswer: { "@type": "Answer", text: f.answerBn },
+      })),
     ],
   };
 
@@ -117,13 +122,48 @@ export default async function KnowledgeArticlePage({
 
         <div className="space-y-3">
           <h2 className="font-bold text-lg">বিস্তারিত আলোচনা / Detailed Explanation</h2>
-          <p className="text-sm sm:text-base leading-relaxed text-slate-700 dark:text-emerald-100/85">
-            {article.detailedExplanationBn}
-          </p>
+          {article.detailedExplanationBn.split(/\n\n+/).map((block, i) => {
+            const lines = block.split("\n").map((l) => l.trim()).filter(Boolean);
+            if (lines.length === 1 && lines[0].startsWith("## ")) {
+              return (
+                <h3 key={i} className="font-bold text-base pt-2">
+                  {lines[0].slice(3)}
+                </h3>
+              );
+            }
+            if (lines.length > 0 && lines.every((l) => l.startsWith("- "))) {
+              return (
+                <ul key={i} className="list-disc pl-5 space-y-1.5 text-sm sm:text-base leading-relaxed text-slate-700 dark:text-emerald-100/85">
+                  {lines.map((l, j) => (
+                    <li key={j}>{l.slice(2)}</li>
+                  ))}
+                </ul>
+              );
+            }
+            return (
+              <p key={i} className="text-sm sm:text-base leading-relaxed text-slate-700 dark:text-emerald-100/85">
+                {lines.join(" ")}
+              </p>
+            );
+          })}
           <p className="text-sm leading-relaxed text-slate-500 dark:text-emerald-100/65">
             {article.detailedExplanationEn}
           </p>
         </div>
+
+        {article.faqs && article.faqs.length > 0 && (
+          <div className="space-y-3">
+            <h2 className="font-bold text-lg">সাধারণ প্রশ্নোত্তর</h2>
+            {article.faqs.map((f) => (
+              <div key={f.questionBn} className="space-y-1">
+                <h3 className="font-semibold text-sm sm:text-base">{f.questionBn}</h3>
+                <p className="text-sm sm:text-base leading-relaxed text-slate-700 dark:text-emerald-100/85">
+                  {f.answerBn}
+                </p>
+              </div>
+            ))}
+          </div>
+        )}
 
         {(article.madhhabNotesBn || article.madhhabNotesEn) && (
           <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20 space-y-2">

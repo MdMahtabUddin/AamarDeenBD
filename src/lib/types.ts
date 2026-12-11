@@ -108,6 +108,7 @@ export interface KnowledgeArticle {
   scholarReferences: string[];
   madhhabNotesBn?: string;
   madhhabNotesEn?: string;
+  faqs?: { questionBn: string; answerBn: string }[];
   relatedSlugs: string[];
   category: string;
 }

@@ -1,6 +1,7 @@
 import { KnowledgeArticle } from "@/lib/types";
+import { EXTRA_KNOWLEDGE_ARTICLES } from "@/lib/services/knowledge-extra";
 
-export const KNOWLEDGE_ARTICLES: KnowledgeArticle[] = [
+const BASE_KNOWLEDGE_ARTICLES: KnowledgeArticle[] = [
   {
     id: "namazer-foroj",
     slug: "namazer-foroj-koyti",
@@ -110,7 +111,7 @@ export const KNOWLEDGE_ARTICLES: KnowledgeArticle[] = [
     quranReferences: ["Surah At-Tawbah 9:60"],
     hadithReferences: ["Sunan Abi Dawud 1630", "Sunan at-Tirmidhi 658"],
     scholarReferences: ["Fiqh az-Zakat (Dr. Yusuf al-Qaradawi)", "Kitab al-Amwal"],
-    relatedSlugs: [],
+    relatedSlugs: ["zakater-hisab-nisab-koto"],
   },
   {
     id: "roza-bhonger-karon",
@@ -133,7 +134,7 @@ export const KNOWLEDGE_ARTICLES: KnowledgeArticle[] = [
       "আধুনিক চিকিৎসা (যেমন ইনহেলার, ইনজেকশন, রক্ত নেওয়া): পুষ্টিকর স্যালাইন রোজা ভেঙে দেয়। অ-পুষ্টিকর ইনজেকশন বা অ্যাজমা ইনহেলার নিয়ে আধুনিক ফিকহবিদদের মধ্যে মতপার্থক্য রয়েছে—অনেকে ইনহেলারকে প্রয়োজনে বৈধ বলেছেন, আবার অনেকে সতর্কতাবশত পরবর্তীতে কাযা করার পরামর্শ দেন। ব্যক্তিগত অবস্থায় আলেমের পরামর্শ নিন।",
     madhhabNotesEn:
       "Contemporary Medical Notes: Nutritional IV drips break the fast. Scholars differ on non-nutritional injections and asthma inhalers; consult a local scholar for medical exemptions.",
-    relatedSlugs: [],
+    relatedSlugs: ["rozar-niyot-bangla-uccharon", "sehri-o-iftarer-dua"],
   },
   {
     id: "tahajjud-niyom",
@@ -152,6 +153,11 @@ export const KNOWLEDGE_ARTICLES: KnowledgeArticle[] = [
     quranReferences: ["Surah Al-Isra 17:79", "Surah As-Sajdah 32:16"],
     hadithReferences: ["Sahih al-Bukhari 1145", "Sahih Muslim 758"],
     scholarReferences: ["Riyad as-Salihin"],
-    relatedSlugs: ["namazer-foroj-koyti"],
+    relatedSlugs: ["namazer-foroj-koyti", "bitor-namazer-niyom", "tarabir-namaz-koto-rakat"],
   },
+];
+
+export const KNOWLEDGE_ARTICLES: KnowledgeArticle[] = [
+  ...BASE_KNOWLEDGE_ARTICLES,
+  ...EXTRA_KNOWLEDGE_ARTICLES,
 ];
